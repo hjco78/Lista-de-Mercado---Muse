@@ -245,6 +245,20 @@
   .save-check{width:58px;height:58px;border-radius:50%;background:var(--primary-soft);color:var(--primary-strong);display:grid;place-items:center;margin:0 auto 10px;font-size:1.7rem;font-weight:800}
   .save-success strong{display:block;font-size:1.12rem;color:var(--primary-strong)}
   .save-countdown{margin-top:10px;font-size:.88rem;color:var(--muted)}
+  .progress-fill.danger{background:var(--danger)}
+  .save-check svg{width:34px;height:34px}
+  .save-close-btn{display:none;margin:16px auto 0}
+  .save-close-btn.show{display:inline-flex}
+  /* Ventana de advertencia antes de borrar */
+  .confirm-overlay{z-index:95;background:rgba(10,18,12,.62)}
+  .confirm-modal{max-width:440px;text-align:center;padding:28px 24px}
+  .confirm-icon{width:58px;height:58px;border-radius:50%;background:var(--danger-soft);color:var(--danger);display:grid;place-items:center;margin:0 auto 12px}
+  .confirm-icon svg{width:30px;height:30px}
+  .confirm-modal h2{margin:0 0 8px;font-size:1.3rem}
+  .confirm-modal p{margin:0;color:var(--muted);font-size:.96rem;line-height:1.55}
+  .confirm-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  .confirm-actions .btn{flex:1 1 150px}
+  .btn-danger{background:var(--danger);color:#fff}
   @media (max-width:760px){ .edit-grid{grid-template-columns:1fr} .edit-actions .btn{flex:1} }
 
   /* Conexión Google Sheets */
@@ -389,8 +403,8 @@
 
   <section class="stats" aria-label="Resumen">
     <div class="stat"><small>Por comprar</small><strong id="statPending">0</strong><span>productos en la lista</span></div>
-    <div class="stat highlight"><small>En el carrito</small><strong id="statCartTotal">$0.00</strong><span id="statCartCount">0 productos</span></div>
-    <div class="stat"><small>Historial</small><strong id="statHistTotal">$0.00</strong><span id="statHistCount">0 compras cerradas</span></div>
+    <div class="stat highlight"><small>En el carrito</small><strong id="statCartTotal">0,00&nbsp;€</strong><span id="statCartCount">0 productos</span></div>
+    <div class="stat"><small>Historial</small><strong id="statHistTotal">0,00&nbsp;€</strong><span id="statHistCount">0 compras cerradas</span></div>
   </section>
 
   <nav class="tabs" role="tablist" aria-label="Secciones">
@@ -461,7 +475,7 @@
       <div id="cartEmpty" class="empty"><strong>El carrito está vacío</strong><p>Cuando pongas precio a un producto y lo pases al carrito, aparecerá aquí.</p></div>
       <ul class="item-list" id="cartList"></ul>
 
-      <div class="cart-total-row"><small>TOTAL DEL CARRITO</small><span class="cart-total" id="cartTotal">$0.00</span></div>
+      <div class="cart-total-row"><small>TOTAL DEL CARRITO</small><span class="cart-total" id="cartTotal">0,00&nbsp;€</span></div>
 
       <div class="checkout-grid">
         <label class="field"><span>Tienda o mercado (opcional)</span><input id="storeInput" type="text" placeholder="Ej. Mercado Central"></label>
@@ -480,7 +494,7 @@
       <p class="sub">Cada compra cerrada queda registrada aquí con su fecha, tienda, productos y total, y al cerrar la compra se guarda al instante en tu Google Sheet. Toca una compra para ver el detalle.</p>
       <div class="hist-last-total" role="status" aria-live="polite">
         <span>Total de la última Compra:</span>
-        <strong id="histLastTotal">$0.00</strong>
+        <strong id="histLastTotal">0,00&nbsp;€</strong>
       </div>
       <div id="histEmpty" class="empty"><strong>Todavía no hay compras cerradas</strong><p>Arma tu lista, llena el carrito en el mercado y cierra la compra: quedará registrada en este historial.</p></div>
       <div class="item-list" id="histList" style="display:flex"></div>
@@ -550,7 +564,7 @@
       <h3>Base de datos en Google Sheets — conexión permanente (GitHub + Apps Script)</h3>
       <p class="sub">Tu Sheet vive en Google Drive y tu app en GitHub. El puente permanente entre ambas es una <strong>Web App de Apps Script</strong> publicada una sola vez. Su URL <strong>ya viene puesta en el código</strong> de este archivo (<code>APPS_SCRIPT_URL</code>), así que la app queda enlazada desde el primer momento: al abrir carga desde la Sheet, cada guardado se escribe en la Sheet en tiempo real, reconecta sola si falla internet y ningún cambio se pierde.</p>
       <p class="sub">Hoja enlazada: <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1HkftTVBhmEyWmPXYBRXvPuELpTXJU1nXogB3gcD1ikE/edit?usp=sharing" target="_blank" rel="noopener">lista mercado MUSE ↗</a> · ID: <code>1HkftTVBhmEyWmPXYBRXvPuELpTXJU1nXogB3gcD1ikE</code>. No se toca la pestaña oculta «Datos (no editar)».</p>
-      <p class="sub"><strong>Creación automática, sin crear nada a mano:</strong> en la primera conexión (y en cada sincronización) el Apps Script crea solo las pestañas que falten y repara los encabezados incompletos o desordenados <strong>sin borrar los datos que ya existan</strong>: si la primera fila ya es un encabezado lo corrige en su sitio, y si es un dato, inserta el encabezado encima sin eliminar esa fila. Estructura que crea y mantiene: <strong>Lista</strong> (id, nombre, cantidad, unidad, categoria) · <strong>Carrito</strong> (id, nombre, cantidad, unidad, categoria, precio) · <strong>Historial</strong> (id, fechaISO, tienda, total) · <strong>Detalle</strong> (compraId, nombre, cantidad, unidad, categoria, precio) · <strong>Config</strong> (tipo, valor). No necesitas crear ninguna pestaña ni escribir ningún campo en la Sheet.</p>
+      <p class="sub"><strong>Creación automática, sin crear nada a mano:</strong> en la primera conexión (y en cada sincronización) el Apps Script crea solo las pestañas que falten y repara los encabezados incompletos o desordenados <strong>sin borrar los datos que ya existan</strong>: si la primera fila ya es un encabezado lo corrige en su sitio, y si es un dato, inserta el encabezado encima sin eliminar esa fila. Estructura que crea y mantiene: <strong>Lista</strong> (id, nombre, cantidad, unidad, categoria, precio) · <strong>Carrito</strong> (id, nombre, cantidad, unidad, categoria, precio) · <strong>Historial</strong> (id, fechaISO, tienda, total) · <strong>Detalle</strong> (compraId, nombre, cantidad, unidad, categoria, precio) · <strong>Config</strong> (tipo, valor). No necesitas crear ninguna pestaña ni escribir ningún campo en la Sheet.</p>
 
       <label class="field"><span>URL de tu Web App de Apps Script (termina en /exec)</span></label>
       <div class="sync-input-row">
@@ -574,7 +588,8 @@
         <li><strong>Copia la URL</strong> que termina en <code>/exec</code> y pégala en el campo de arriba → <strong>Guardar conexión y probar</strong>. En ese primer contacto la app pide al script que cree y repare automáticamente todas las pestañas y campos (acción <code>setup</code>); no tienes que crear ninguna hoja a mano ni volver a Configuración para esto.</li>
         <li><strong>Para GitHub (permanente):</strong> la URL ya está puesta en este archivo, en <code>var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycb…/exec"</code>, así que basta con subirlo a GitHub tal cual: la app publicada nace ya enlazada y nunca pierde la conexión. Si un día redespliegas el script y cambia la URL, actualízala en ese sitio del código.</li>
       </ol>
-      <p class="sub" style="margin-top:10px"><strong>Cómo no se pierde nada:</strong> cada pulsación —<strong>Agregar</strong> en la Lista, <strong>Al carrito</strong> en el Mercado y <strong>Cerrar compra</strong> hacia el Historial— guarda <strong>al instante</strong> en la Sheet: el cambio entra en la cola de sincronización y sube sin esperar a la revisión periódica, y en cuanto la Sheet <strong>confirma con ok</strong>, la app se <strong>autorefresca releyendo la Sheet</strong> y vuelve a pintar Lista, Carrito e Historial con lo guardado. Si Apps Script devuelve una página HTML o un error (URL /dev en vez de /exec, despliegue sin acceso «Cualquier persona» o versión vieja desplegada), el cambio <strong>no</strong> se descarta: queda en cola, la app avisa y reintenta sola con esperas crecientes (2s, 5s, 10s, 20s, 40s, 60s), se reconecta al volver la conexión (<em>online</em>), sube lo pendiente al ocultar o cerrar la pestaña, y cada 20 segundos comprueba si hay datos nuevos en la Sheet sin usar respuestas en caché. Al conectar, los registros que ya tuvieras en local se suben a la Sheet en vez de pisarse. No cierres la pestaña mientras el indicador diga que hay cambios en cola.</p>
+      <p class="sub" style="margin-top:10px"><strong>Guardado y borrado en tiempo real, sin latencia:</strong> cada vez que agregas un producto, una categoría, una unidad, un precio o una cantidad, el cambio se refleja de inmediato en la app y se guarda automáticamente en la Sheet en ese mismo momento, mostrando una ventana flotante con barra de progreso rápida del 0% al 100% («Guardando…» → «Guardado con Éxito» con su icono de checklist). Cada vez que borras un registro, primero sale una advertencia y solo si lo autorizas aparece la ventana «Borrando este registro…» → «Borrado con Éxito». Al terminar, la app se autorefresca releyendo la Sheet. Todos los montos de la app están en <strong>euros (€)</strong>.</p>
+      <p class="sub" style="margin-top:10px"><strong>Cómo no se pierde nada:</strong> cada pulsación —<strong>Agregar</strong> en la Lista, <strong>Al carrito</strong> en el Mercado y <strong>Cerrar compra</strong> hacia el Historial— guarda <strong>al instante</strong> en la Sheet: el cambio entra en la cola de sincronización y sube sin esperar a la revisión periódica, y en cuanto la Sheet <strong>confirma con ok</strong>, la app se <strong>autorefresca releyendo la Sheet</strong> y vuelve a pintar Lista, Carrito e Historial con lo guardado. Si Apps Script devuelve una página HTML o un error (URL /dev en vez de /exec, despliegue sin acceso «Cualquier persona» o versión vieja desplegada), el cambio <strong>no</strong> se descarta: queda en cola, la app avisa y reintenta sola con esperas crecientes (2s, 5s, 10s, 20s, 40s, 60s), se reconecta al volver la conexión (<em>online</em>), sube lo pendiente al ocultar o cerrar la pestaña, y cada 5 segundos comprueba si hay datos nuevos en la Sheet sin usar respuestas en caché. Al conectar, los registros que ya tuvieras en local se suben a la Sheet en vez de pisarse. No cierres la pestaña mientras el indicador diga que hay cambios en cola.</p>
       <p class="sub" style="margin-top:10px"><strong>⚠ Si ya habías desplegado el script antes:</strong> guardar el código nuevo en Apps Script <strong>no</strong> actualiza lo que está en vivo. La URL /exec sigue ejecutando la versión de la implementación existente hasta que creas una <strong>nueva implementación</strong> (Implementar → Nueva implementación → Aplicación web, acceso «Cualquier persona») o editas la implementación y eliges la versión nueva. Si la Sheet no recibe registros, este es el motivo más frecuente: vuelve a implementar con el Code.gs actual y pega aquí la URL /exec resultante.</p>
 
       <label class="field" style="margin-top:12px"><span>Código de Apps Script — Code.gs (copiar completo)</span></label>
@@ -585,7 +600,7 @@
 const SPREADSHEET_ID = '1HkftTVBhmEyWmPXYBRXvPuELpTXJU1nXogB3gcD1ikE';
 const PROTECTED_SHEET = 'Datos (no editar)';
 const SCHEMA = {
-  'Lista': ['id','nombre','cantidad','unidad','categoria'],
+  'Lista': ['id','nombre','cantidad','unidad','categoria','precio'],
   'Carrito': ['id','nombre','cantidad','unidad','categoria','precio'],
   'Historial': ['id','fechaISO','tienda','total'],
   'Detalle': ['compraId','nombre','cantidad','unidad','categoria','precio'],
@@ -634,8 +649,8 @@ function write_(n,h,rows){
   if(rows &amp;&amp; rows.length){ var padded=rows.map(function(row){ var r=Array.prototype.slice.call(row,0,h.length); while(r.length&lt;h.length) r.push(''); return r; }); sh.getRange(2,1,padded.length,h.length).setValues(padded); }
   return sh;
 }
-function getState_(){ var created=ensure_(); var pending=rows_('Lista').map(function(r){return{id:String(r[0]),name:String(r[1]),qty:Number(r[2])||1,unit:String(r[3]),cat:String(r[4])};}); var cart=rows_('Carrito').map(function(r){return{id:String(r[0]),name:String(r[1]),qty:Number(r[2])||1,unit:String(r[3]),cat:String(r[4]),price:Number(r[5])||0};}); var hist=rows_('Historial'); var det=rows_('Detalle'); var purchases=hist.map(function(h){return{id:String(h[0]),dateISO:String(h[1]),store:String(h[2]),total:Number(h[3])||0,items:det.filter(function(d){return String(d[0])===String(h[0]);}).map(function(d){return{name:String(d[1]),qty:Number(d[2])||1,unit:String(d[3]),cat:String(d[4]),price:Number(d[5])||0};})};}); var cfg=rows_('Config'); var categories=cfg.filter(function(r){return r[0]==='categoria';}).map(function(r){return String(r[1]);}); var units=cfg.filter(function(r){return r[0]==='unidad';}).map(function(r){return String(r[1]);}); var meta=null; cfg.forEach(function(r){ if(r[0]==='_updatedAt') meta=r; }); var res={ok:true,ensured:true,sheets:Object.keys(SCHEMA),created:created,pending:pending,cart:cart,purchases:purchases,updatedAt:meta?String(meta[1]):''}; if(categories.length) res.categories=categories; if(units.length) res.units=units; return res; }
-function saveState_(st){ var lock=LockService.getScriptLock(); lock.waitLock(30000); try{ ensure_(); write_('Lista',SCHEMA['Lista'],(st.pending||[]).map(function(p){return[p.id,p.name,p.qty,p.unit,p.cat];})); write_('Carrito',SCHEMA['Carrito'],(st.cart||[]).map(function(p){return[p.id,p.name,p.qty,p.unit,p.cat,p.price];})); write_('Historial',SCHEMA['Historial'],(st.purchases||[]).map(function(h){return[h.id,h.dateISO,h.store,h.total];})); var det=[]; (st.purchases||[]).forEach(function(h){(h.items||[]).forEach(function(i){det.push([h.id,i.name,i.qty,i.unit,i.cat,i.price]);});}); write_('Detalle',SCHEMA['Detalle'],det); var cfg=[]; (st.categories||[]).forEach(function(c){cfg.push(['categoria',c]);}); (st.units||[]).forEach(function(u){cfg.push(['unidad',u]);}); cfg.push(['_updatedAt',st.updatedAt||new Date().toISOString()]); write_('Config',SCHEMA['Config'],cfg); SpreadsheetApp.flush(); return {ok:true,ensured:true,updatedAt:st.updatedAt}; } finally{ lock.releaseLock(); } }
+function getState_(){ var created=ensure_(); var pending=rows_('Lista').map(function(r){return{id:String(r[0]),name:String(r[1]),qty:Number(r[2])||1,unit:String(r[3]),cat:String(r[4]),price:(r[5]===''||r[5]==null?'':Number(r[5]))};}); var cart=rows_('Carrito').map(function(r){return{id:String(r[0]),name:String(r[1]),qty:Number(r[2])||1,unit:String(r[3]),cat:String(r[4]),price:Number(r[5])||0};}); var hist=rows_('Historial'); var det=rows_('Detalle'); var purchases=hist.map(function(h){return{id:String(h[0]),dateISO:String(h[1]),store:String(h[2]),total:Number(h[3])||0,items:det.filter(function(d){return String(d[0])===String(h[0]);}).map(function(d){return{name:String(d[1]),qty:Number(d[2])||1,unit:String(d[3]),cat:String(d[4]),price:Number(d[5])||0};})};}); var cfg=rows_('Config'); var categories=cfg.filter(function(r){return r[0]==='categoria';}).map(function(r){return String(r[1]);}); var units=cfg.filter(function(r){return r[0]==='unidad';}).map(function(r){return String(r[1]);}); var meta=null; cfg.forEach(function(r){ if(r[0]==='_updatedAt') meta=r; }); var res={ok:true,ensured:true,sheets:Object.keys(SCHEMA),created:created,pending:pending,cart:cart,purchases:purchases,updatedAt:meta?String(meta[1]):''}; if(categories.length) res.categories=categories; if(units.length) res.units=units; return res; }
+function saveState_(st){ var lock=LockService.getScriptLock(); lock.waitLock(30000); try{ ensure_(); write_('Lista',SCHEMA['Lista'],(st.pending||[]).map(function(p){return[p.id,p.name,p.qty,p.unit,p.cat,(p.price==null?'':p.price)];})); write_('Carrito',SCHEMA['Carrito'],(st.cart||[]).map(function(p){return[p.id,p.name,p.qty,p.unit,p.cat,p.price];})); write_('Historial',SCHEMA['Historial'],(st.purchases||[]).map(function(h){return[h.id,h.dateISO,h.store,h.total];})); var det=[]; (st.purchases||[]).forEach(function(h){(h.items||[]).forEach(function(i){det.push([h.id,i.name,i.qty,i.unit,i.cat,i.price]);});}); write_('Detalle',SCHEMA['Detalle'],det); var cfg=[]; (st.categories||[]).forEach(function(c){cfg.push(['categoria',c]);}); (st.units||[]).forEach(function(u){cfg.push(['unidad',u]);}); cfg.push(['_updatedAt',st.updatedAt||new Date().toISOString()]); write_('Config',SCHEMA['Config'],cfg); SpreadsheetApp.flush(); return {ok:true,ensured:true,updatedAt:st.updatedAt}; } finally{ lock.releaseLock(); } }
 function doGet(e){ try{ var a=(e &amp;&amp; e.parameter &amp;&amp; e.parameter.action)||'getState'; if(a==='setup'||a==='ensure') return out_({ok:true,ensured:true,sheets:Object.keys(SCHEMA),created:ensure_()}); return out_(getState_()); }catch(err){ return out_({ok:false,error:String(err)}); } }
 function doPost(e){ try{ var b=JSON.parse((e.postData &amp;&amp; e.postData.contents)||'{}'); if(b.action==='saveState') return out_(saveState_(b.state||{})); if(b.action==='setup'||b.action==='ensure') return out_({ok:true,ensured:true,sheets:Object.keys(SCHEMA),created:ensure_()}); return out_(getState_()); }catch(err){ return out_({ok:false,error:String(err)}); } }</textarea>
       <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
@@ -699,18 +714,32 @@ function doPost(e){ try{ var b=JSON.parse((e.postData &amp;&amp; e.postData.cont
   </div>
 </div>
 
-<!-- GUARDADO (barra de progreso) -->
+<!-- ADVERTENCIA ANTES DE BORRAR -->
+<div class="modal-overlay confirm-overlay" id="confirmOverlay" hidden>
+  <div class="modal confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
+    <div class="confirm-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></div>
+    <h2 id="confirmTitle">¿Seguro que quieres borrarlo?</h2>
+    <p id="confirmMsg">Esta acción borrará el registro también de tu Google Sheet.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" type="button" id="confirmCancel">Cancelar</button>
+      <button class="btn btn-danger" type="button" id="confirmOk">Sí, borrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- GUARDADO / BORRADO (barra de progreso rápida 0% → 100%) -->
 <div class="modal-overlay save-overlay" id="saveOverlay" hidden>
   <div class="modal save-modal" role="dialog" aria-modal="true" aria-labelledby="saveTitle" aria-live="polite">
     <h2 id="saveTitle">Guardando…</h2>
-    <p id="saveSub">Espera un momento mientras se aplican los cambios.</p>
+    <p id="saveSub">Guardando en tu Google Sheet en tiempo real…</p>
     <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="saveProgressBar"><div class="progress-fill" id="saveProgressFill"></div></div>
     <div class="progress-pct" id="saveProgressPct">0%</div>
     <div class="save-success" id="saveSuccess">
-      <div class="save-check">✓</div>
-      <strong>Guardado Correctamente..</strong>
-      <p class="save-countdown" id="saveCountdown">Esta ventana se cerrará automáticamente en 21 segundos y la app se actualizará.</p>
+      <div class="save-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0"/><path d="m9 14 2 2 4-4"/></svg></div>
+      <strong id="saveSuccessText">Guardado con Éxito</strong>
+      <p class="save-countdown" id="saveCountdown">La app se ha actualizado automáticamente desde tu Google Sheet.</p>
     </div>
+    <button class="btn btn-ghost save-close-btn" type="button" id="saveCloseBtn">Cerrar</button>
   </div>
 </div>
 
@@ -876,7 +905,7 @@ var ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 var ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>';
 
 function uid(){ return "id" + (seq++) + "_" + Date.now().toString(36); }
-function money(n){ return "$" + Number(n||0).toFixed(2); }
+function money(n){ return Number(n || 0).toLocaleString("es-ES", {style:"currency", currency:"EUR"}); } // Todos los montos de la app van en euros
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function fmtDate(iso){
   var d = new Date(iso);
@@ -937,10 +966,11 @@ function queueSave(){
   queuedCount++;
   setSyncUI(queuedCount ? "queue" : "ok", "Cambio guardado localmente. Subiendo a tu Google Sheet…");
   clearTimeout(debounceTimer);
-  // Cada pulsación (Agregar, Al carrito, Cerrar compra…) sube casi al
-  // instante: 40 ms solo agrupan pulsaciones sincrónicas de la misma acción
-  // (p. ej. un render doble); ya no se espera a la revisión de 20 s.
-  debounceTimer = setTimeout(function(){ flushQueue(); }, 40);
+  // TIEMPO REAL, sin latencia: cada cambio (producto, categoría, unidad,
+  // precio, cantidad…) sube a la Sheet en este mismo momento. No hay
+  // debounce ni espera a la revisión periódica: flushQueue() arranca ya
+  // y, al confirmar la Sheet, la app se autorefresca releyéndola.
+  flushQueue();
 }
 // Pulsación confirmada por el usuario: guardar AHORA en la Sheet y, en
 // cuanto la Sheet confirme, autorefrescar la app releyendo la Sheet.
@@ -1030,7 +1060,8 @@ function applyRemote(data, force){
   lastSyncAt = new Date();
   renderAll();
   isApplyingRemote = false;
-  setSyncUI("ok", "Datos cargados desde tu Sheet · " + lastSyncAt.toLocaleTimeString("es") + ". Sincronización en tiempo real activa (revisión cada 20s).");
+  if(typeof settingsOverlay !== "undefined" && settingsOverlay && !settingsOverlay.hidden && typeof renderSettings === "function") renderSettings();
+  setSyncUI("ok", "Datos cargados desde tu Sheet · " + lastSyncAt.toLocaleTimeString("es") + ". Sincronización en tiempo real activa (revisión cada 5s).");
 }
 // Autorefresco tras cada guardado confirmado: relee el estado completo
 // desde la Sheet (sin caché) y vuelve a pintar Lista, Mercado/Carrito e
@@ -1109,29 +1140,49 @@ function startPolling(){
   pollTimer = setInterval(function(){
     if(!syncRuntimeUrl || queuedSnapshot || document.hidden) return;
     loadFromSheet({silent:true});
-  }, 20000);
+  }, 5000); // revisión frecuente para reflejar casi al instante cambios hechos en otro dispositivo
 }
 window.addEventListener("online", function(){ setSyncUI("busy","Volvió internet: reconectando con tu Sheet…"); retryAttempt=0; if(queuedSnapshot) flushQueue(); else loadFromSheet({silent:true}); });
 window.addEventListener("offline", function(){ setSyncUI("err","Sin internet. Sigues trabajando en local: todo queda en cola y se subirá al reconectar."); });
 document.addEventListener("visibilitychange", function(){
   if(document.hidden){
+    syncMarketDraftsToPending();
     // Al ocultar/cerrar la pestaña: subir YA lo que esté en cola, sin esperar
     // al debounce ni al reintento, para que ningún registro quede sin guardar.
     if(queuedSnapshot && syncRuntimeUrl){ clearTimeout(debounceTimer); flushQueue(); }
   } else if(syncRuntimeUrl && !queuedSnapshot){ loadFromSheet({silent:true}); }
 });
 window.addEventListener("pagehide", function(){
+  syncMarketDraftsToPending();
   // Última oportunidad al cerrar: envío con keepalive del snapshot pendiente.
   if(queuedSnapshot && syncRuntimeUrl){
     try{ fetch(syncRuntimeUrl, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({action:"saveState", state:queuedSnapshot}), keepalive:true }); }catch(e){}
   }
 });
 
+// Precio y cantidad escritos en Mercado: se reflejan de inmediato en el
+// total estimado mientras se escribe (marketDraft, sin re-renderizar para
+// no perder el foco) y se vuelcan al registro + Sheet al cambiar de
+// pestaña, ocultar/cerrar la app o pasar el producto al carrito.
+function syncMarketDraftsToPending(){
+  var changed = false;
+  pending.forEach(function(p){
+    var d = marketDraft[p.id];
+    if(!d) return;
+    if(d.price !== "" && d.price != null && String(p.price == null ? "" : p.price) !== String(d.price)){ p.price = d.price; changed = true; }
+    var q = parseFloat(String(d.qty == null ? "" : d.qty).replace(",", "."));
+    if(!isNaN(q) && q > 0 && q !== p.qty){ p.qty = q; changed = true; }
+  });
+  if(changed) queueSave(); // subida inmediata a la Sheet
+  return changed;
+}
+
 // ---------- Tabs ----------
 document.querySelectorAll(".tab").forEach(function(btn){
   btn.addEventListener("click", function(){ switchTab(btn.getAttribute("data-tab")); });
 });
 function switchTab(name){
+  syncMarketDraftsToPending();
   document.querySelectorAll(".tab").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-tab")===name); });
   document.querySelectorAll(".panel").forEach(function(p){ p.classList.remove("active"); });
   document.getElementById("panel-" + name).classList.add("active");
@@ -1146,13 +1197,17 @@ function addFromForm(){
   if(!name){ toast(catalogProducts.length ? "Selecciona un producto del desplegable para agregarlo" : "Primero agrega productos en Configuración → Productos"); try{ nameEl.focus({preventScroll:true}); }catch(err){ nameEl.focus(); } return; }
   var qty = parseFloat(String(document.getElementById("fQty").value).replace(",", ".")) || 1;
   if(qty <= 0) qty = 1;
-  var item = addPending(name, qty, document.getElementById("fUnit").value, document.getElementById("fCat").value);
-  nameEl.value = "";
-  renderProductDropdown();
-  document.getElementById("fQty").value = 1;
-  toast("“" + name + "” agregado a la lista");
-  showInList(item);
-  try{ nameEl.focus({preventScroll:true}); }catch(err){ nameEl.focus(); }
+  var unit = document.getElementById("fUnit").value, cat = document.getElementById("fCat").value;
+  var item = null;
+  performOperation("save", function(){
+    item = addPending(name, qty, unit, cat);
+    nameEl.value = "";
+    renderProductDropdown();
+    document.getElementById("fQty").value = 1;
+  }, { toast: "“" + name + "” agregado a la lista", after: function(){
+    showInList(item);
+    try{ nameEl.focus({preventScroll:true}); }catch(err){ nameEl.focus(); }
+  }});
 }
 // Doble vía: el clic en el botón y el envío del formulario (tecla Enter) agregan el producto.
 // El clic cancela el envío para que no se agregue dos veces.
@@ -1208,9 +1263,11 @@ function renderPending(){
     var del = document.createElement("button");
     del.className = "icon-btn"; del.innerHTML = ICON_TRASH; del.title = "Quitar de la lista"; del.setAttribute("aria-label","Quitar " + p.name);
     del.addEventListener("click", function(){
-      pending = pending.filter(function(x){ return x.id !== p.id; });
-      delete marketDraft[p.id];
-      renderAll(); toast("“" + p.name + "” quitado de la lista");
+      confirmDelete("¿Seguro que quieres borrar «" + p.name + "» de la lista? También se borrará de tu Google Sheet.", function(){
+        pending = pending.filter(function(x){ return x.id !== p.id; });
+        delete marketDraft[p.id];
+        renderAll();
+      }, { toast: "“" + p.name + "” borrado de la lista" });
     });
     li.appendChild(del);
     var btns = li.querySelectorAll(".qty-btn");
@@ -1223,22 +1280,29 @@ function changeQty(id, delta){
   for(var i=0;i<pending.length;i++){
     if(pending[i].id === id){
       var step = pending[i].unit==="unidad" || pending[i].unit==="paquete" || pending[i].unit==="caja" || pending[i].unit==="docena" ? 1 : 0.25;
-      pending[i].qty = Math.round((pending[i].qty + delta*step)*100)/100;
-      if(pending[i].qty <= 0){ pending.splice(i,1); delete marketDraft[id]; }
-      else if(marketDraft[id]){ marketDraft[id].qty = pending[i].qty; }
+      var newQty = Math.round((pending[i].qty + delta*step)*100)/100;
+      if(newQty <= 0){
+        var itemName = pending[i].name;
+        confirmDelete("La cantidad de «" + itemName + "» llegará a 0 y el producto se borrará de la lista y de tu Google Sheet. ¿Quieres borrarlo?", function(){
+          pending = pending.filter(function(x){ return x.id !== id; });
+          delete marketDraft[id];
+          renderAll();
+        }, { toast: "“" + itemName + "” borrado de la lista" });
+        return;
+      }
+      pending[i].qty = newQty;
+      if(marketDraft[id]) marketDraft[id].qty = newQty;
       break;
     }
   }
-  renderAll();
+  renderAll(); // cantidad guardada en la Sheet al instante y autorefresco al confirmar
 }
 
 // ---------- Mercado: precio -> carrito ----------
 // Los precios y cantidades escritos se guardan en marketDraft en cada tecla,
 // así al pasar un producto al carrito y re-renderizar la lista, el resto
 // mantiene exactamente el precio que ya tenía escrito (no vuelve a 0/vacío).
-function moneyEuro(n){
-  return Number(n || 0).toLocaleString("es-ES", {style:"currency", currency:"EUR"});
-}
+function moneyEuro(n){ return money(n); }
 // Total estimado de los productos que están en Mercado: suma, en vivo y sin
 // re-renderizar (para no perder el foco al escribir), el precio manual de
 // cada producto multiplicado por su cantidad escrita. Los productos sin
@@ -1266,7 +1330,7 @@ function renderMarket(){
   });
   box.innerHTML = "";
   pending.forEach(function(p){
-    if(!marketDraft[p.id]) marketDraft[p.id] = { price:"", qty:p.qty };
+    if(!marketDraft[p.id]) marketDraft[p.id] = { price:(p.price == null ? "" : String(p.price)), qty:p.qty };
     var draft = marketDraft[p.id];
     var row = document.createElement("div"); row.className = "market-row";
     row.setAttribute("data-id", p.id);
@@ -1293,15 +1357,16 @@ function renderMarket(){
       var qty = parseFloat(String(rawQty).replace(",", ".")) || p.qty;
       if(isNaN(price) || price < 0){ toast("Escribe el precio de “" + p.name + "” primero"); priceInput.focus(); return; }
       if(qty <= 0){ toast("La cantidad debe ser mayor que 0"); return; }
-      cart.push({id:uid(), name:p.name, qty:qty, unit:p.unit, cat:p.cat, price:price});
-      delete marketDraft[p.id];
-      pending = pending.filter(function(x){ return x.id !== p.id; });
-      renderAll();
-      // Cada «Al carrito» guarda al instante en la Sheet (pestañas Lista y
-      // Carrito) y autorefresca desde ella; los precios escritos en los
-      // demás productos se conservan porque viven en marketDraft.
-      commitAndRefresh();
-      toast("“" + p.name + "” al carrito · " + money(price*qty));
+      performOperation("save", function(){
+        cart.push({id:uid(), name:p.name, qty:qty, unit:p.unit, cat:p.cat, price:price});
+        delete marketDraft[p.id];
+        pending = pending.filter(function(x){ return x.id !== p.id; });
+        renderAll();
+        // Cada «Al carrito» guarda al instante en la Sheet (pestañas Lista y
+        // Carrito, con su precio en euros) y autorefresca desde ella; los
+        // precios escritos en los demás productos se conservan en marketDraft.
+        commitAndRefresh();
+      }, { toast: "“" + p.name + "” al carrito · " + money(price*qty) });
     });
     row.appendChild(btn);
     box.appendChild(row);
@@ -1329,12 +1394,13 @@ function renderCart(){
     var del = document.createElement("button");
     del.className = "icon-btn"; del.textContent = "✕"; del.title = "Eliminar del carrito y devolver a la Lista"; del.setAttribute("aria-label","Eliminar " + it.name + " del carrito y devolverlo a la Lista");
     del.addEventListener("click", function(){
-      // Al eliminar un producto del carrito no desaparece: regresa a la
-      // sección Lista (addPending lo suma si ya estaba ahí con la misma
-      // unidad, repinta todo y guarda el cambio en la Sheet al instante).
-      cart = cart.filter(function(x){ return x.id !== it.id; });
-      addPending(it.name, it.qty, it.unit, it.cat);
-      toast("“" + it.name + "” eliminado del carrito y de vuelta en la Lista");
+      confirmDelete("¿Seguro que quieres eliminar «" + it.name + "» del carrito? Regresará a la sección Lista.", function(){
+        // Al eliminar un producto del carrito no desaparece: regresa a la
+        // sección Lista (addPending lo suma si ya estaba ahí con la misma
+        // unidad, repinta todo y guarda el cambio en la Sheet al instante).
+        cart = cart.filter(function(x){ return x.id !== it.id; });
+        addPending(it.name, it.qty, it.unit, it.cat);
+      }, { toast: "“" + it.name + "” eliminado del carrito y de vuelta en la Lista" });
     });
     li.appendChild(del);
     list.appendChild(li);
@@ -1342,12 +1408,15 @@ function renderCart(){
 }
 
 document.getElementById("clearCartBtn").addEventListener("click", function(){
-  cart.forEach(function(it){ 
-    var found = false;
-    for(var i=0;i<pending.length;i++){ if(pending[i].name.toLowerCase()===it.name.toLowerCase() && pending[i].unit===it.unit){ pending[i].qty += it.qty; found=true; } }
-    if(!found) pending.push({id:uid(), name:it.name, qty:it.qty, unit:it.unit, cat:it.cat});
-  });
-  cart = []; renderAll(); toast("Carrito vaciado: todo volvió a la lista");
+  if(!cart.length) return;
+  confirmDelete("¿Seguro que quieres vaciar el carrito? Todos los productos regresarán a la sección Lista.", function(){
+    cart.forEach(function(it){
+      var found = false;
+      for(var i=0;i<pending.length;i++){ if(pending[i].name.toLowerCase()===it.name.toLowerCase() && pending[i].unit===it.unit){ pending[i].qty += it.qty; found=true; } }
+      if(!found) pending.push({id:uid(), name:it.name, qty:it.qty, unit:it.unit, cat:it.cat});
+    });
+    cart = []; renderAll();
+  }, { toast: "Carrito vaciado: todo volvió a la lista" });
 });
 
 // ---------- Cerrar compra ----------
@@ -1361,17 +1430,18 @@ document.getElementById("checkoutBtn").addEventListener("click", function(){
     items: cart.map(function(i){ return {name:i.name, qty:i.qty, unit:i.unit, cat:i.cat, price:i.price}; }),
     total: cartTotalCalc()
   };
-  purchases.unshift(entry);
-  openHist[entry.id] = true;
-  cart = [];
-  document.getElementById("storeInput").value = "";
-  renderAll();
-  // Lo que pasa al Historial también se guarda al instante en la Sheet
-  // (pestañas Historial y Detalle, y el Carrito ya vacío) y la app se
-  // autorefresca desde la Sheet tras la confirmación.
-  commitAndRefresh();
-  switchTab("historial");
-  toast("✓ Compra cerrada y guardada en el historial · " + money(entry.total));
+  performOperation("save", function(){
+    purchases.unshift(entry);
+    openHist[entry.id] = true;
+    cart = [];
+    document.getElementById("storeInput").value = "";
+    renderAll();
+    // Lo que pasa al Historial también se guarda al instante en la Sheet
+    // (pestañas Historial y Detalle, y el Carrito ya vacío) y la app se
+    // autorefresca desde la Sheet tras la confirmación.
+    commitAndRefresh();
+    switchTab("historial");
+  }, { toast: "✓ Compra cerrada y guardada en el historial · " + money(entry.total) });
 });
 
 // ---------- Historial ----------
@@ -1405,14 +1475,18 @@ function renderHistory(){
     var again = document.createElement("button");
     again.className = "btn btn-ghost btn-sm"; again.textContent = "↻ Volver a comprar estos productos";
     again.addEventListener("click", function(){
-      h.items.forEach(function(i){ addPending(i.name, i.qty, i.unit, i.cat); });
-      switchTab("lista"); toast("Productos agregados de nuevo a tu lista");
+      performOperation("save", function(){
+        h.items.forEach(function(i){ addPending(i.name, i.qty, i.unit, i.cat); });
+        switchTab("lista");
+      }, { toast: "Productos agregados de nuevo a tu lista" });
     });
     var del = document.createElement("button");
     del.className = "btn btn-danger-ghost btn-sm"; del.textContent = "Borrar esta compra";
     del.addEventListener("click", function(){
-      purchases = purchases.filter(function(x){ return x.id !== h.id; });
-      renderAll(); toast("Compra eliminada del historial");
+      confirmDelete("¿Seguro que quieres borrar esta compra del historial (" + money(h.total) + ")? También se borrará de tu Google Sheet.", function(){
+        purchases = purchases.filter(function(x){ return x.id !== h.id; });
+        renderAll();
+      }, { toast: "Compra borrada del historial" });
     });
     actions.appendChild(again); actions.appendChild(del);
     detail.appendChild(actions);
@@ -1422,7 +1496,10 @@ function renderHistory(){
 }
 
 document.getElementById("clearHistBtn").addEventListener("click", function(){
-  purchases = []; openHist = {}; renderAll(); toast("Historial borrado");
+  if(!purchases.length) return;
+  confirmDelete("¿Seguro que quieres borrar todo el historial de compras? También se borrará de tu Google Sheet y no se podrá recuperar.", function(){
+    purchases = []; openHist = {}; renderAll();
+  }, { toast: "Historial borrado" });
 });
 document.getElementById("downloadBtn").addEventListener("click", function(){
   if(!purchases.length) return;
@@ -1450,6 +1527,8 @@ document.getElementById("settingsClose").addEventListener("click", closeSettings
 settingsOverlay.addEventListener("click", function(e){ if(e.target === settingsOverlay) closeSettings(); });
 document.addEventListener("keydown", function(e){
   if(e.key !== "Escape") return;
+  var co = document.getElementById("confirmOverlay");
+  if(co && !co.hidden){ if(typeof closeConfirm === "function") closeConfirm(); return; }
   var eo = document.getElementById("editOverlay");
   if(eo && !eo.hidden){ if(typeof closeEditModal === "function") closeEditModal(); return; }
   if(!settingsOverlay.hidden) closeSettings();
@@ -1483,14 +1562,18 @@ function addFromSettings(){
   if(!name){ toast("Escribe el nombre del producto para agregarlo"); try{ nameEl.focus({preventScroll:true}); }catch(err){ nameEl.focus(); } return; }
   var qty = parseFloat(String(document.getElementById("sQty").value).replace(",", ".")) || 1;
   if(qty <= 0) qty = 1;
-  var item = addPending(name, qty, document.getElementById("sUnit").value, document.getElementById("sCat").value);
-  nameEl.value = "";
-  document.getElementById("sQty").value = 1;
-  editProdId = null;
-  renderSettings();
-  toast("“" + name + "” agregado a la lista");
-  if(item) flashSetRow('#setProdList [data-key="' + item.id + '"]');
-  try{ nameEl.focus({preventScroll:true}); }catch(err){ nameEl.focus(); }
+  var unit = document.getElementById("sUnit").value, cat = document.getElementById("sCat").value;
+  var item = null;
+  performOperation("save", function(){
+    item = addPending(name, qty, unit, cat);
+    nameEl.value = "";
+    document.getElementById("sQty").value = 1;
+    editProdId = null;
+    renderSettings();
+  }, { toast: "“" + name + "” agregado a la lista", after: function(){
+    if(item) flashSetRow('#setProdList [data-key="' + item.id + '"]');
+    try{ nameEl.focus({preventScroll:true}); }catch(err){ nameEl.focus(); }
+  }});
 }
 document.getElementById("setAddForm").addEventListener("submit", function(e){ e.preventDefault(); addFromSettings(); });
 document.getElementById("setAddBtn").addEventListener("click", function(e){ e.preventDefault(); addFromSettings(); });
@@ -1517,11 +1600,12 @@ function renderSetProducts(){
     edit.addEventListener("click", function(){ openEditProduct(p.id); });
     var del = iconBtn("", ICON_TRASH, "Borrar producto", "Borrar " + p.name);
     del.addEventListener("click", function(){
-      pending = pending.filter(function(x){ return x.id !== p.id; });
-      delete marketDraft[p.id];
-      if(editProdId === p.id) editProdId = null;
-      renderAll(); renderSettings();
-      toast("“" + p.name + "” borrado de la lista");
+      confirmDelete("¿Seguro que quieres borrar el producto «" + p.name + "»? También se borrará de tu Google Sheet.", function(){
+        pending = pending.filter(function(x){ return x.id !== p.id; });
+        delete marketDraft[p.id];
+        if(editProdId === p.id) editProdId = null;
+        renderAll(); renderSettings();
+      }, { toast: "“" + p.name + "” borrado de la lista" });
     });
     row.appendChild(head); row.appendChild(edit); row.appendChild(del);
     box.appendChild(row);
@@ -1553,19 +1637,20 @@ function renderNameList(boxId, list, kind){
     var del = iconBtn("", ICON_TRASH, kind === "cat" ? "Borrar categoría" : "Borrar unidad", "Borrar " + val);
     del.addEventListener("click", function(){
       if(list.length <= 1){ toast(kind === "cat" ? "Debe quedar al menos una categoría" : "Debe quedar al menos una unidad"); return; }
-      if(kind === "cat"){
-        categories = categories.filter(function(c){ return c !== val; });
-        var fb = defaultCat();
-        pending.forEach(function(p){ if(p.cat === val) p.cat = fb; });
-        cart.forEach(function(i){ if(i.cat === val) i.cat = fb; });
-      } else {
-        units = units.filter(function(u){ return u !== val; });
-        var fu = defaultUnit();
-        pending.forEach(function(p){ if(p.unit === val) p.unit = fu; });
-        cart.forEach(function(i){ if(i.unit === val) i.unit = fu; });
-      }
-      renderAll(); renderSettings();
-      toast("“" + val + "” borrada");
+      confirmDelete("¿Seguro que quieres borrar " + (kind === "cat" ? "la categoría" : "la unidad") + " «" + val + "»? También se borrará de tu Google Sheet" + (uses ? " y sus productos pasarán a la primera de la lista." : "."), function(){
+        if(kind === "cat"){
+          categories = categories.filter(function(c){ return c !== val; });
+          var fb = defaultCat();
+          pending.forEach(function(p){ if(p.cat === val) p.cat = fb; });
+          cart.forEach(function(i){ if(i.cat === val) i.cat = fb; });
+        } else {
+          units = units.filter(function(u){ return u !== val; });
+          var fu = defaultUnit();
+          pending.forEach(function(p){ if(p.unit === val) p.unit = fu; });
+          cart.forEach(function(i){ if(i.unit === val) i.unit = fu; });
+        }
+        renderAll(); renderSettings();
+      }, { toast: "“" + val + "” borrada" });
     });
     row.appendChild(info); row.appendChild(edit); row.appendChild(del);
     box.appendChild(row);
@@ -1580,12 +1665,14 @@ function addCategory(){
   var v = inp.value.trim();
   if(!v){ toast("Escribe el nombre de la categoría"); try{ inp.focus({preventScroll:true}); }catch(err){ inp.focus(); } return; }
   if(nameExists(categories, v, null)){ toast("Esa categoría ya existe"); return; }
-  categories.push(v); inp.value = "";
-  editCatName = null;
-  renderAll(); renderSettings();
-  toast("Categoría “" + v + "” agregada");
-  flashSetRow('#catList [data-idx="' + (categories.length - 1) + '"]');
-  try{ inp.focus({preventScroll:true}); }catch(err){ inp.focus(); }
+  performOperation("save", function(){
+    categories.push(v); inp.value = "";
+    editCatName = null;
+    renderAll(); renderSettings();
+  }, { toast: "Categoría “" + v + "” agregada", after: function(){
+    flashSetRow('#catList [data-idx="' + (categories.length - 1) + '"]');
+    try{ inp.focus({preventScroll:true}); }catch(err){ inp.focus(); }
+  }});
 }
 document.getElementById("addCatForm").addEventListener("submit", function(e){ e.preventDefault(); addCategory(); });
 document.getElementById("addCatBtn").addEventListener("click", function(e){ e.preventDefault(); addCategory(); });
@@ -1595,12 +1682,14 @@ function addUnit(){
   var v = inp.value.trim();
   if(!v){ toast("Escribe el nombre de la unidad"); try{ inp.focus({preventScroll:true}); }catch(err){ inp.focus(); } return; }
   if(nameExists(units, v, null)){ toast("Esa unidad ya existe"); return; }
-  units.push(v); inp.value = "";
-  editUnitName = null;
-  renderAll(); renderSettings();
-  toast("Unidad “" + v + "” agregada");
-  flashSetRow('#unitList [data-idx="' + (units.length - 1) + '"]');
-  try{ inp.focus({preventScroll:true}); }catch(err){ inp.focus(); }
+  performOperation("save", function(){
+    units.push(v); inp.value = "";
+    editUnitName = null;
+    renderAll(); renderSettings();
+  }, { toast: "Unidad “" + v + "” agregada", after: function(){
+    flashSetRow('#unitList [data-idx="' + (units.length - 1) + '"]');
+    try{ inp.focus({preventScroll:true}); }catch(err){ inp.focus(); }
+  }});
 }
 document.getElementById("addUnitForm").addEventListener("submit", function(e){ e.preventDefault(); addUnit(); });
 document.getElementById("addUnitBtn").addEventListener("click", function(e){ e.preventDefault(); addUnit(); });
@@ -1610,8 +1699,7 @@ var editOverlay = document.getElementById("editOverlay");
 var editingProductId = null;
 var editingCatOriginal = null;
 var editingUnitOriginal = null;
-var saveInProgress = false;
-var saveTimers = [];
+
 
 function showEditForm(which){
   document.getElementById("editProductForm").hidden = which !== "product";
@@ -1677,7 +1765,7 @@ function openEditUnit(val){
   setTimeout(function(){ var el=document.getElementById("euName"); try{ el.focus(); el.select(); }catch(e){} }, 30);
 }
 function closeEditModal(){
-  if(saveInProgress) return;
+  if(operationInProgress) return;
   editOverlay.hidden = true;
   editingProductId = null; editingCatOriginal = null; editingUnitOriginal = null;
   editProdId = null; editCatName = null; editUnitName = null;
@@ -1688,60 +1776,156 @@ document.getElementById("ecCancel").addEventListener("click", closeEditModal);
 document.getElementById("euCancel").addEventListener("click", closeEditModal);
 editOverlay.addEventListener("click", function(e){ if(e.target === editOverlay) closeEditModal(); });
 
-// Barra rápida 0→100%, mensaje de éxito y cierre automático a los 21 s con autorefresco
-function showSaveProgress(){
-  if(saveInProgress) return;
-  saveInProgress = true;
+// ============================================================
+// Ventana flotante de progreso (guardar / borrar) + advertencia
+// - Al agregar un registro nuevo: «Guardando…» con barra rápida
+//   0% → 100% y, al confirmar la Sheet, «Guardado con Éxito»
+//   con icono de checklist.
+// - Al borrar: primero una advertencia; solo si se autoriza,
+//   «Borrando este registro…» 0% → 100% y «Borrado con Éxito»
+//   con icono de checklist.
+// La barra llega al 100% cuando la Sheet confirma el cambio y la
+// app ya se autorefrescó releyéndola (flushQueue →
+// autoRefreshFromSheet). Si no hay conexión, el cambio queda en
+// cola y la ventana lo dice en vez de fingir el éxito.
+// ============================================================
+var operationInProgress = false;
+var pendingConfirm = null;
+
+function renderAllLocal(){
+  // Repinta toda la app sin encolar otro guardado (autorefresco visual).
+  var prev = isApplyingRemote;
+  isApplyingRemote = true;
+  renderAll();
+  isApplyingRemote = prev;
+  if(!settingsOverlay.hidden) renderSettings();
+}
+function waitForSync(timeoutMs){
+  return new Promise(function(resolve){
+    if(!syncRuntimeUrl){ resolve(true); return; } // modo local: ya quedó aplicado
+    var started = Date.now();
+    (function check(){
+      if(!queuedSnapshot && !isFlushing && !isAutoRefreshing){ resolve(true); return; }
+      if(Date.now() - started >= timeoutMs){ resolve(false); return; }
+      setTimeout(check, 60);
+    })();
+  });
+}
+function performOperation(kind, action, opts){
+  opts = opts || {};
+  if(operationInProgress) return;
+  operationInProgress = true;
   var overlay = document.getElementById("saveOverlay");
   var fill = document.getElementById("saveProgressFill");
   var pctEl = document.getElementById("saveProgressPct");
   var bar = document.getElementById("saveProgressBar");
   var success = document.getElementById("saveSuccess");
+  var successText = document.getElementById("saveSuccessText");
   var title = document.getElementById("saveTitle");
   var sub = document.getElementById("saveSub");
   var countdownEl = document.getElementById("saveCountdown");
+  var closeBtn = document.getElementById("saveCloseBtn");
+  var isDelete = kind === "delete";
   overlay.hidden = false;
   success.classList.remove("show");
-  title.textContent = "Guardando…";
-  sub.textContent = "Espera un momento mientras se aplican los cambios.";
-  fill.style.width = "0%"; pctEl.textContent = "0%"; bar.setAttribute("aria-valuenow","0");
+  closeBtn.classList.remove("show");
+  fill.className = "progress-fill" + (isDelete ? " danger" : "");
+  title.textContent = isDelete ? "Borrando este registro…" : "Guardando…";
+  sub.textContent = !syncRuntimeUrl
+    ? "Aplicando el cambio…"
+    : isDelete
+      ? "Borrando el registro de tu Google Sheet en tiempo real…"
+      : "Guardando en tu Google Sheet en tiempo real…";
   var pct = 0;
-  var tick = setInterval(function(){
-    pct += 4;
-    if(pct >= 100){ pct = 100; clearInterval(tick); onProgressDone(); }
-    fill.style.width = pct + "%"; pctEl.textContent = pct + "%"; bar.setAttribute("aria-valuenow", String(pct));
-  }, 35);
-  saveTimers.push(tick);
-  function onProgressDone(){
-    title.textContent = "Guardado";
-    sub.textContent = "";
-    success.classList.add("show");
-    var remaining = 21;
-    countdownEl.textContent = "Esta ventana se cerrará automáticamente en " + remaining + " segundos y la app se actualizará.";
-    var cd = setInterval(function(){
-      remaining -= 1;
-      if(remaining > 0){
-        countdownEl.textContent = "Esta ventana se cerrará automáticamente en " + remaining + (remaining===1 ? " segundo" : " segundos") + " y la app se actualizará.";
-      } else {
-        clearInterval(cd);
-        // Cierre automático + autorefresco de toda la app (re-render completo, sin perder datos en memoria)
-        overlay.hidden = true;
-        saveInProgress = false;
-        saveTimers = [];
-        editOverlay.hidden = true;
-        editingProductId = null; editingCatOriginal = null; editingUnitOriginal = null;
-        editProdId = null; editCatName = null; editUnitName = null;
-        renderAll();
-        if(!settingsOverlay.hidden) renderSettings();
-        toast("✓ Guardado Correctamente.. Cambios actualizados");
-      }
-    }, 1000);
-    saveTimers.push(cd);
+  function paint(){
+    fill.style.width = pct + "%";
+    pctEl.textContent = Math.round(pct) + "%";
+    bar.setAttribute("aria-valuenow", String(Math.round(pct)));
   }
+  paint();
+  // Barra rápida: sube deprisa hasta el 92% mientras la Sheet confirma.
+  var tick = setInterval(function(){
+    if(pct < 70) pct = Math.min(70, pct + 6);
+    else if(pct < 92) pct = Math.min(92, pct + 2);
+    paint();
+  }, 30);
+  function runAction(){
+    var actionError = null;
+    try{ action(); }catch(e){ actionError = e; }
+    return waitForSync(15000).then(function(confirmed){
+      return { confirmed: confirmed, actionError: actionError };
+    });
+  }
+  var bootWait = (syncRuntimeUrl && !syncBooted)
+    ? new Promise(function(resolve){
+        var started = Date.now();
+        (function check(){
+          if(syncBooted || Date.now() - started >= 15000){ resolve(); return; }
+          setTimeout(check, 60);
+        })();
+      })
+    : Promise.resolve();
+  bootWait.then(runAction).then(function(result){
+    var confirmed = result.confirmed, actionError = result.actionError;
+    clearInterval(tick);
+    if(actionError) confirmed = false;
+    if(!confirmed){
+      // Sin confirmación de la Sheet: no se finge el éxito. El cambio
+      // sigue en cola y se subirá solo al reconectar.
+      title.textContent = isDelete ? "Borrado en cola" : "Guardado en cola";
+      sub.textContent = "La Sheet todavía no lo ha confirmado (puede faltar conexión). El cambio quedó en cola y se subirá automáticamente en cuanto vuelva la conexión; no cierres esta pestaña.";
+      closeBtn.classList.add("show");
+      closeBtn.onclick = function(){
+        overlay.hidden = true;
+        operationInProgress = false;
+        renderAllLocal();
+        if(opts.after) opts.after(false);
+      };
+      return;
+    }
+    pct = 100; paint();
+    title.textContent = isDelete ? "Borrado con Éxito" : "Guardado con Éxito";
+    sub.textContent = "";
+    successText.textContent = isDelete ? "Borrado con Éxito" : "Guardado con Éxito";
+    countdownEl.textContent = syncRuntimeUrl
+      ? "La app se ha actualizado automáticamente desde tu Google Sheet."
+      : "La app se ha actualizado automáticamente.";
+    success.classList.add("show");
+    setTimeout(function(){
+      overlay.hidden = true;
+      operationInProgress = false;
+      // Autorefresco completo de la app con lo ya guardado en la Sheet.
+      renderAllLocal();
+      if(opts.toast) toast(opts.toast);
+      if(opts.after) opts.after(true);
+    }, 1250);
+  });
 }
+// Advertencia previa a cualquier borrado: solo si se autoriza se
+// ejecuta el borrado con su ventana de progreso.
+function confirmDelete(message, action, opts){
+  if(operationInProgress) return;
+  pendingConfirm = { action: action, opts: opts || {} };
+  document.getElementById("confirmMsg").textContent = message;
+  document.getElementById("confirmOverlay").hidden = false;
+  setTimeout(function(){ try{ document.getElementById("confirmCancel").focus(); }catch(e){} }, 30);
+}
+function closeConfirm(){
+  document.getElementById("confirmOverlay").hidden = true;
+  pendingConfirm = null;
+}
+document.getElementById("confirmCancel").addEventListener("click", closeConfirm);
+document.getElementById("confirmOverlay").addEventListener("click", function(e){
+  if(e.target === document.getElementById("confirmOverlay")) closeConfirm();
+});
+document.getElementById("confirmOk").addEventListener("click", function(){
+  var pc = pendingConfirm;
+  closeConfirm();
+  if(pc) performOperation("delete", pc.action, pc.opts);
+});
 
 function saveEditProduct(){
-  if(saveInProgress) return;
+  if(operationInProgress) return;
   var p = null;
   pending.forEach(function(x){ if(x.id === editingProductId) p = x; });
   if(!p){ closeEditModal(); return; }
@@ -1749,47 +1933,56 @@ function saveEditProduct(){
   if(!newName){ toast("El producto debe tener un nombre"); document.getElementById("epName").focus(); return; }
   var newQty = parseFloat(String(document.getElementById("epQty").value).replace(",", ".")) || 1;
   if(newQty <= 0) newQty = 1;
-  var oldQty = p.qty;
-  p.name = newName; p.qty = newQty;
-  p.unit = document.getElementById("epUnit").value;
-  p.cat = document.getElementById("epCat").value;
-  if(marketDraft[p.id]) marketDraft[p.id].qty = newQty;
-  // Subida a la Sheet AHORA, no a los 21 s: antes el cambio solo entraba en
-  // la cola cuando la ventana de guardado se cerraba y refrescaba la app,
-  // así que la edición no llegaba a la Sheet en tiempo real (y se perdía
-  // si la pestaña se cerraba antes).
-  renderAll();
-  showSaveProgress();
+  var newUnit = document.getElementById("epUnit").value;
+  var newCat = document.getElementById("epCat").value;
+  performOperation("save", function(){
+    p.name = newName; p.qty = newQty; p.unit = newUnit; p.cat = newCat;
+    if(marketDraft[p.id]) marketDraft[p.id].qty = newQty;
+    // Subida a la Sheet en este mismo momento y autorefresco al confirmar.
+    renderAll(); renderSettings();
+  }, { toast: "“" + newName + "” guardado", after: function(){
+    editOverlay.hidden = true;
+    editingProductId = null; editProdId = null;
+    flashSetRow('#setProdList [data-key="' + p.id + '"]');
+  }});
 }
 function saveEditCategory(){
-  if(saveInProgress) return;
+  if(operationInProgress) return;
   var val = editingCatOriginal;
   if(val == null) return;
   var nv = document.getElementById("ecName").value.trim();
   if(!nv){ toast("El nombre no puede quedar vacío"); document.getElementById("ecName").focus(); return; }
   if(nameExists(categories, nv, val)){ toast("Ya existe ese nombre"); return; }
-  if(nv !== val){
-    pending.forEach(function(p){ if(p.cat === val) p.cat = nv; });
-    cart.forEach(function(i){ if(i.cat === val) i.cat = nv; });
-    categories[categories.indexOf(val)] = nv;
-  }
-  renderAll(); // cola de sincronización inmediata (ver saveEditProduct)
-  showSaveProgress();
+  performOperation("save", function(){
+    if(nv !== val){
+      pending.forEach(function(p){ if(p.cat === val) p.cat = nv; });
+      cart.forEach(function(i){ if(i.cat === val) i.cat = nv; });
+      categories[categories.indexOf(val)] = nv;
+    }
+    renderAll(); renderSettings(); // guardado inmediato en la Sheet
+  }, { toast: "Categoría “" + nv + "” guardada", after: function(){
+    editOverlay.hidden = true;
+    editingCatOriginal = null; editCatName = null;
+  }});
 }
 function saveEditUnit(){
-  if(saveInProgress) return;
+  if(operationInProgress) return;
   var val = editingUnitOriginal;
   if(val == null) return;
   var nv = document.getElementById("euName").value.trim();
   if(!nv){ toast("El nombre no puede quedar vacío"); document.getElementById("euName").focus(); return; }
   if(nameExists(units, nv, val)){ toast("Ya existe ese nombre"); return; }
-  if(nv !== val){
-    pending.forEach(function(p){ if(p.unit === val) p.unit = nv; });
-    cart.forEach(function(i){ if(i.unit === val) i.unit = nv; });
-    units[units.indexOf(val)] = nv;
-  }
-  renderAll(); // cola de sincronización inmediata (ver saveEditProduct)
-  showSaveProgress();
+  performOperation("save", function(){
+    if(nv !== val){
+      pending.forEach(function(p){ if(p.unit === val) p.unit = nv; });
+      cart.forEach(function(i){ if(i.unit === val) i.unit = nv; });
+      units[units.indexOf(val)] = nv;
+    }
+    renderAll(); renderSettings(); // guardado inmediato en la Sheet
+  }, { toast: "Unidad “" + nv + "” guardada", after: function(){
+    editOverlay.hidden = true;
+    editingUnitOriginal = null; editUnitName = null;
+  }});
 }
 document.getElementById("editProductForm").addEventListener("submit", function(e){ e.preventDefault(); saveEditProduct(); });
 document.getElementById("epSave").addEventListener("click", function(e){ e.preventDefault(); saveEditProduct(); });
