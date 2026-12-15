@@ -16,6 +16,9 @@
     --primary:#177245; --primary-strong:#0E5230; --primary-soft:#DFF0E3;
     --accent:#E15F1E; --accent-soft:#FDEADB;
     --danger:#B42318; --danger-soft:#FDECEA;
+    --orange:#C2410C; --orange-soft:#FFF1E6;
+    --red:#C81E1E;
+    --blue:#1565C0; --blue-soft:#EAF2FE;
     --shadow:0 10px 30px rgba(22,50,30,.08);
     --radius:18px;
   }
@@ -26,6 +29,9 @@
       --primary:#43B77A; --primary-strong:#7ED6A5; --primary-soft:#1E3A2A;
       --accent:#FF8B4A; --accent-soft:#3A2617;
       --danger:#FF8A7A; --danger-soft:#3A1F1C;
+      --orange:#FFA94D; --orange-soft:#3A2617;
+      --red:#FF7A6B;
+      --blue:#7AB8FF; --blue-soft:#16283F;
       --shadow:0 10px 30px rgba(0,0,0,.35);
     }
   }
@@ -96,11 +102,6 @@
   .btn:disabled{opacity:.45;cursor:not-allowed}
   .btn-sm{min-height:38px;padding:7px 12px;font-size:.88rem;border-radius:10px}
 
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-  .chips-label{width:100%;font-size:.8rem;color:var(--muted);font-weight:700}
-  .chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 13px;font-weight:600;font-size:.88rem;min-height:38px}
-  .chip:hover{border-color:var(--primary);color:var(--primary-strong)}
-
   .toolbar{display:flex;gap:10px;align-items:center;margin:16px 0 10px}
   .toolbar input{flex:1}
   .count-note{color:var(--muted);font-size:.88rem;white-space:nowrap}
@@ -125,17 +126,19 @@
   .empty p{margin:0;font-size:.92rem;line-height:1.5}
 
   /* Market rows */
+  .market-estimate{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--orange-soft);border:1px solid var(--orange);border-radius:14px;padding:14px 16px;margin:14px 0 12px;font-weight:800;font-size:1.02rem;color:var(--orange)}
+  .market-estimate strong{font-size:1.45rem;letter-spacing:-.02em;color:var(--orange);white-space:nowrap}
   .market-row{display:grid;grid-template-columns:1fr 130px 110px auto;gap:10px;align-items:end;background:var(--surface-3);border:1px solid var(--line);border-radius:14px;padding:14px}
   .market-row .item-name{white-space:normal}
   .mini-label{display:block;font-size:.74rem;font-weight:700;color:var(--muted);margin-bottom:6px}
   .price-wrap{position:relative}
-  .price-wrap::before{content:"$";position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700}
+  .price-wrap::before{content:"€";position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700}
   .price-wrap input{padding-left:24px;font-weight:700}
 
   /* Cart */
   .cart-total-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:16px 0 4px;border-top:1px solid var(--line);margin-top:14px}
-  .cart-total-row small{color:var(--muted);font-weight:700}
-  .cart-total{font-size:1.7rem;font-weight:800;letter-spacing:-.02em;color:var(--accent)}
+  .cart-total-row small{color:var(--red);font-weight:800}
+  .cart-total{font-size:1.7rem;font-weight:800;letter-spacing:-.02em;color:var(--red)}
   .subtotal{font-weight:800;white-space:nowrap}
   .checkout-grid{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:14px;align-items:end}
 
@@ -143,7 +146,9 @@
   .hist-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%;background:none;border:0;text-align:left;padding:0;color:var(--ink);min-height:44px}
   .hist-date{font-weight:800;font-size:1rem}
   .hist-meta{color:var(--muted);font-size:.86rem;margin-top:3px}
-  .hist-total{font-weight:800;font-size:1.15rem;white-space:nowrap}
+  .hist-total{font-weight:800;font-size:1.15rem;white-space:nowrap;color:var(--blue)}
+  .hist-last-total{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--blue-soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0 12px;font-weight:800;font-size:1.02rem}
+  .hist-last-total strong{font-size:1.45rem;letter-spacing:-.02em;color:var(--blue);white-space:nowrap}
   .hist-items{display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
   .hist-items.open{display:block}
   .hist-line{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:.92rem}
@@ -201,8 +206,6 @@
   .prod-head{display:flex;align-items:center;gap:12px;min-width:0}
   .thumb{width:54px;height:54px;border-radius:12px;object-fit:cover;flex:0 0 auto;border:1px solid var(--line);background:var(--surface-2)}
   .thumb-sm{width:30px;height:30px;border-radius:8px;object-fit:cover;flex:0 0 auto;border:1px solid var(--line);background:var(--surface-2)}
-  .chip{display:inline-flex;align-items:center;gap:7px}
-  .chip img{width:24px;height:24px;border-radius:7px;object-fit:cover;flex:0 0 auto}
   .hist-line{align-items:center}
   .hist-line span:first-child{display:flex;align-items:center;gap:8px;min-width:0}
 
@@ -281,6 +284,76 @@
     .set-row .cat-sel{width:auto;flex:1 1 130px}
     .modal{padding:16px}
   }
+
+  /* ===== Responsive total: se adapta a cualquier pantalla y dispositivo ===== */
+  html,body{max-width:100%;overflow-x:clip}
+  img{max-width:100%}
+  input,select,button,textarea{max-width:100%}
+  select{text-overflow:ellipsis}
+  .wrap{width:100%}
+  .item-main,.prod-head,.rec-info,.hist-head>span{min-width:0}
+  .tab{min-width:0}
+  .field-hint{color:var(--muted);font-size:.85rem;line-height:1.5;margin:10px 2px 0}
+  /* Cantidad manual sin flechas de subir/bajar al pasar el mouse */
+  input[type="number"]{-moz-appearance:textfield;appearance:textfield}
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .m-qty{text-align:center;font-weight:700}
+  @media (min-width:1400px){ .wrap{max-width:1180px} }
+  @media (max-width:900px){
+    .form-grid{grid-template-columns:1fr 1fr}
+    .form-grid .wide{grid-column:1/-1}
+    .form-grid .submit{grid-column:1/-1}
+    .set-add{grid-template-columns:1fr 1fr}
+    .set-add .wide{grid-column:1/-1}
+    .set-add .submit{grid-column:1/-1}
+    .market-row{grid-template-columns:1fr 1fr}
+    .market-row .prod-head{grid-column:1/-1}
+    .market-row .btn{grid-column:1/-1}
+  }
+  @media (max-width:760px){
+    .wrap{padding:16px 12px 48px}
+    .hero h1{max-width:calc(100% - 58px)}
+    .stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+    .card-body{padding:15px}
+    .tabs{gap:4px;padding:5px}
+    .tab{flex:1 1 0;font-size:clamp(.78rem,3.4vw,.92rem);padding:10px 3px;gap:5px}
+    .badge{min-width:20px;height:20px;font-size:.72rem;padding:0 5px}
+    .sync-bar{align-items:stretch}
+    .sync-bar .btn{flex:1 1 140px}
+    .item{flex-wrap:wrap}
+    .hist-head{flex-wrap:wrap}
+    .hist-total{margin-left:auto}
+    .hist-line{flex-wrap:wrap}
+    .cart-total-row{flex-wrap:wrap}
+    .market-estimate,.hist-last-total{padding:12px 14px}
+    .settings-tabs{flex-wrap:wrap}
+    .stab{flex:1 1 42%}
+    .modal-overlay{padding:10px 8px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+    .code-box{white-space:pre-wrap;overflow-wrap:anywhere}
+  }
+  @media (max-width:520px){
+    .toolbar{flex-direction:column;align-items:stretch}
+    .count-note{text-align:right}
+    .steps{gap:6px}
+    .step{font-size:.8rem;padding:6px 10px 6px 6px}
+    .checkout-grid{grid-template-columns:1fr}
+    .set-add-simple{grid-template-columns:1fr}
+    .set-add-simple .btn{width:100%}
+    .sync-input-row{flex-direction:column;align-items:stretch}
+    .sync-input-row input{min-width:0}
+    .edit-actions .btn{flex:1 1 130px}
+    .thumb{width:46px;height:46px}
+  }
+  @media (max-width:400px){
+    .form-grid,.set-add,.market-row{grid-template-columns:1fr}
+    .hero p{font-size:.96rem}
+    .stat{padding:13px}
+    .stat strong{font-size:1.35rem}
+    .market-estimate strong,.hist-last-total strong{font-size:1.25rem}
+    .cart-total{font-size:1.45rem}
+    .qty-ctrl{margin-left:auto}
+  }
 </style>
 </head>
 <body>
@@ -330,9 +403,9 @@
   <section class="panel active" id="panel-lista">
     <div class="card"><div class="card-body">
       <h2>Agregar producto</h2>
-      <p class="sub">Escribe lo que necesitas comprar. La cantidad y la categoría te ayudan a organizarte, pero solo el nombre es obligatorio. Cada vez que pulses <strong>Agregar</strong>, el producto se guarda al instante en tu Google Sheet y la app se actualiza desde ella.</p>
+      <p class="sub">Elige el producto en el desplegable: ahí están todos los productos guardados en <strong>Configuración → Productos</strong>, y al seleccionar uno, su <strong>unidad</strong> y su <strong>categoría</strong> se completan automáticamente. Cada vez que pulses <strong>Agregar</strong>, el producto se guarda al instante en tu Google Sheet y la app se actualiza desde ella.</p>
       <form id="addForm" class="form-grid" novalidate>
-        <label class="field wide"><span>Producto *</span><input id="fName" type="text" placeholder="Ej. Leche entera" autocomplete="off"></label>
+        <label class="field wide"><span>Producto *</span><select id="fName" aria-label="Producto guardado en Configuración"><option value="">Selecciona un producto</option></select></label>
         <label class="field"><span>Cantidad</span><input id="fQty" type="number" step="any" value="1" inputmode="decimal"></label>
         <label class="field"><span>Unidad</span>
           <select id="fUnit">
@@ -352,10 +425,8 @@
         </label>
         <button class="btn btn-primary submit" type="submit" id="addBtn" style="align-self:end">+ Agregar</button>
       </form>
+      <p class="field-hint" id="fNameHint"></p>
 
-      <div class="chips" id="quickChips">
-        <span class="chips-label">Agregado rápido — toca para añadir:</span>
-      </div>
     </div></div>
 
     <div class="card" id="listaCard"><div class="card-body">
@@ -365,7 +436,7 @@
         <input id="searchInput" type="search" placeholder="Buscar en la lista…">
         <span class="count-note" id="pendingNote"></span>
       </div>
-      <div id="pendingEmpty" class="empty"><strong>Tu lista está vacía</strong><p>Agrega tu primer producto con el formulario de arriba o con el agregado rápido.</p></div>
+      <div id="pendingEmpty" class="empty"><strong>Tu lista está vacía</strong><p>Agrega tu primer producto con el formulario de arriba.</p></div>
       <ul class="item-list" id="pendingList"></ul>
     </div></div>
   </section>
@@ -375,14 +446,17 @@
     <div class="card"><div class="card-body">
       <h2>En el mercado: pon el precio</h2>
       <p class="sub">Busca el producto en el anaquel, escribe su precio por unidad y pásalo al carrito. Puedes ajustar la cantidad si llevas más o menos de lo planeado. Cada vez que pulses <strong>Al carrito</strong>, el cambio se guarda al instante en tu Google Sheet y la app se actualiza desde ella.</p>
-      <div style="height:12px"></div>
-      <div id="marketEmpty" class="empty"><strong>No hay productos por precio</strong><p>Primero agrega productos en la pestaña Lista y aparecerán aquí para ponerles precio.</p></div>
+      <div class="market-estimate" id="marketEstimate" role="status" aria-live="polite" style="display:none">
+        <span>Total estimado a pagar:</span>
+        <strong id="marketEstimateTotal">0,00&nbsp;€</strong>
+      </div>
+      <div id="marketEmpty" class="empty" style="margin-top:12px"><strong>No hay productos por precio</strong><p>Primero agrega productos en la pestaña Lista y aparecerán aquí para ponerles precio.</p></div>
       <div class="item-list" id="marketList" style="display:flex"></div>
     </div></div>
 
     <div class="card"><div class="card-body">
       <h2>Carrito de compras</h2>
-      <p class="sub">Lo que ya echaste al carrito, con su precio. Si te equivocaste, puedes devolver un producto a la lista.</p>
+      <p class="sub">Lo que ya echaste al carrito, con su precio. Si eliminas un producto del carrito, regresa a la sección Lista.</p>
       <div style="height:12px"></div>
       <div id="cartEmpty" class="empty"><strong>El carrito está vacío</strong><p>Cuando pongas precio a un producto y lo pases al carrito, aparecerá aquí.</p></div>
       <ul class="item-list" id="cartList"></ul>
@@ -404,7 +478,10 @@
     <div class="card"><div class="card-body">
       <h2>Historial de compras</h2>
       <p class="sub">Cada compra cerrada queda registrada aquí con su fecha, tienda, productos y total, y al cerrar la compra se guarda al instante en tu Google Sheet. Toca una compra para ver el detalle.</p>
-      <div style="height:12px"></div>
+      <div class="hist-last-total" role="status" aria-live="polite">
+        <span>Total de la última Compra:</span>
+        <strong id="histLastTotal">$0.00</strong>
+      </div>
       <div id="histEmpty" class="empty"><strong>Todavía no hay compras cerradas</strong><p>Arma tu lista, llena el carrito en el mercado y cierra la compra: quedará registrada en este historial.</p></div>
       <div class="item-list" id="histList" style="display:flex"></div>
       <div id="histActions" style="display:none;margin-top:14px;gap:8px;flex-wrap:wrap">
@@ -676,11 +753,80 @@ function renderSelects(){
   fillSelect(document.getElementById("fCat"), categories);
   fillSelect(document.getElementById("sUnit"), units);
   fillSelect(document.getElementById("sCat"), categories);
+  renderProductDropdown();
+}
+// Catálogo para el desplegable de Lista: todos los productos guardados en
+// Configuración -> Productos (la lista pendiente), sin perder los que ya
+// pasaron al carrito o quedaron en el historial, para poder volver a
+// elegirlos siempre. Sin duplicados por nombre + unidad.
+var catalogProducts = [];
+function buildCatalog(){
+  var seen = {}, out = [];
+  function pushItem(name, unit, cat){
+    if(!name) return;
+    var key = normName(name) + "|" + String(unit || "").toLowerCase();
+    if(seen[key]) return;
+    seen[key] = true;
+    out.push({key:key, name:name, unit:unit || defaultUnit(), cat:cat || defaultCat()});
+  }
+  pending.forEach(function(p){ pushItem(p.name, p.unit, p.cat); });
+  cart.forEach(function(p){ pushItem(p.name, p.unit, p.cat); });
+  purchases.forEach(function(h){ (h.items || []).forEach(function(i){ pushItem(i.name, i.unit, i.cat); }); });
+  return out;
+}
+function selectedCatalogProduct(){
+  var sel = document.getElementById("fName");
+  if(!sel || !sel.value) return null;
+  for(var i=0;i<catalogProducts.length;i++){
+    if(catalogProducts[i].key === sel.value) return catalogProducts[i];
+  }
+  return null;
+}
+function renderProductDropdown(){
+  var sel = document.getElementById("fName");
+  if(!sel) return;
+  var prev = sel.value;
+  catalogProducts = buildCatalog();
+  var nameCount = {};
+  catalogProducts.forEach(function(p){ var n = normName(p.name); nameCount[n] = (nameCount[n] || 0) + 1; });
+  sel.innerHTML = "";
+  var ph = document.createElement("option");
+  ph.value = "";
+  ph.textContent = catalogProducts.length ? "Selecciona un producto" : "No hay productos guardados en Configuración";
+  sel.appendChild(ph);
+  catalogProducts.forEach(function(p){
+    var o = document.createElement("option");
+    o.value = p.key;
+    o.textContent = nameCount[normName(p.name)] > 1 ? (p.name + " (" + p.unit + " · " + p.cat + ")") : p.name;
+    sel.appendChild(o);
+  });
+  sel.value = (prev && catalogProducts.some(function(p){ return p.key === prev; })) ? prev : "";
+  var hint = document.getElementById("fNameHint");
+  if(hint) hint.textContent = catalogProducts.length
+    ? "Al seleccionar un producto, la unidad y la categoría se cambian automáticamente según corresponda a ese producto."
+    : "Primero agrega productos en Configuración → Productos y aparecerán aquí en el desplegable.";
+}
+function ensureSelectValue(sel, val){
+  if(!sel || !val) return;
+  var exists = false;
+  for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value === val){ exists = true; break; } }
+  if(!exists){
+    var o = document.createElement("option");
+    o.value = val; o.textContent = val;
+    sel.appendChild(o);
+  }
+  sel.value = val;
+}
+// Al seleccionar un producto del desplegable, unidad y categoría se
+// cambian automáticamente a los valores guardados de ese producto.
+function applySelectedProduct(){
+  var p = selectedCatalogProduct();
+  if(!p) return;
+  ensureSelectValue(document.getElementById("fUnit"), p.unit);
+  ensureSelectValue(document.getElementById("fCat"), p.cat);
 }
 function defaultCat(){ return categories.indexOf("General") !== -1 ? "General" : categories[0]; }
 function defaultUnit(){ return units.indexOf("unidad") !== -1 ? "unidad" : units[0]; }
-
-var QUICK = ["Leche","Huevos","Pan","Arroz","Pasta","Pollo","Queso","Café","Azúcar","Aceite","Papas","Tomates","Cebollas","Plátanos","Manzanas","Jabón","Papel higiénico"];
 
 // ---------- Foto asociada a cada producto ----------
 var IMG_RULES = [
@@ -995,12 +1141,14 @@ function switchTab(name){
 // ---------- Agregar productos ----------
 function addFromForm(){
   var nameEl = document.getElementById("fName");
-  var name = nameEl.value.trim();
-  if(!name){ toast("Escribe el nombre del producto para agregarlo"); try{ nameEl.focus({preventScroll:true}); }catch(err){ nameEl.focus(); } return; }
+  var chosen = selectedCatalogProduct();
+  var name = chosen ? chosen.name : "";
+  if(!name){ toast(catalogProducts.length ? "Selecciona un producto del desplegable para agregarlo" : "Primero agrega productos en Configuración → Productos"); try{ nameEl.focus({preventScroll:true}); }catch(err){ nameEl.focus(); } return; }
   var qty = parseFloat(String(document.getElementById("fQty").value).replace(",", ".")) || 1;
   if(qty <= 0) qty = 1;
   var item = addPending(name, qty, document.getElementById("fUnit").value, document.getElementById("fCat").value);
   nameEl.value = "";
+  renderProductDropdown();
   document.getElementById("fQty").value = 1;
   toast("“" + name + "” agregado a la lista");
   showInList(item);
@@ -1008,6 +1156,8 @@ function addFromForm(){
 }
 // Doble vía: el clic en el botón y el envío del formulario (tecla Enter) agregan el producto.
 // El clic cancela el envío para que no se agregue dos veces.
+document.getElementById("fName").addEventListener("change", applySelectedProduct);
+document.getElementById("fName").addEventListener("input", applySelectedProduct);
 document.getElementById("addForm").addEventListener("submit", function(e){ e.preventDefault(); addFromForm(); });
 document.getElementById("addBtn").addEventListener("click", function(e){ e.preventDefault(); addFromForm(); });
 
@@ -1038,16 +1188,6 @@ function addPending(name, qty, unit, cat){
   commitAndRefresh();
   return it;
 }
-// Chips rápidos
-var chipsBox = document.getElementById("quickChips");
-QUICK.forEach(function(name){
-  var b = document.createElement("button");
-  b.type = "button"; b.className = "chip";
-  b.innerHTML = '<img src="' + imgFor(name) + '" alt="" loading="lazy">+ ' + esc(name);
-  b.addEventListener("click", function(){ addPending(name, 1, defaultUnit(), defaultCat()); toast("“" + name + "” agregado a la lista"); });
-  chipsBox.appendChild(b);
-});
-
 // ---------- Lista pendiente ----------
 document.getElementById("searchInput").addEventListener("input", renderPending);
 
@@ -1096,6 +1236,27 @@ function changeQty(id, delta){
 // Los precios y cantidades escritos se guardan en marketDraft en cada tecla,
 // así al pasar un producto al carrito y re-renderizar la lista, el resto
 // mantiene exactamente el precio que ya tenía escrito (no vuelve a 0/vacío).
+function moneyEuro(n){
+  return Number(n || 0).toLocaleString("es-ES", {style:"currency", currency:"EUR"});
+}
+// Total estimado de los productos que están en Mercado: suma, en vivo y sin
+// re-renderizar (para no perder el foco al escribir), el precio manual de
+// cada producto multiplicado por su cantidad escrita. Los productos sin
+// precio todavía cuentan como 0.
+function updateMarketEstimate(){
+  var box = document.getElementById("marketEstimate");
+  var totalEl = document.getElementById("marketEstimateTotal");
+  if(!box || !totalEl) return;
+  var total = 0;
+  pending.forEach(function(p){
+    var draft = marketDraft[p.id] || {};
+    var price = parseFloat(String(draft.price != null ? draft.price : "").replace(",", "."));
+    var qty = parseFloat(String(draft.qty != null && draft.qty !== "" ? draft.qty : p.qty).replace(",", "."));
+    if(!isNaN(price) && price > 0 && !isNaN(qty) && qty > 0) total += price * qty;
+  });
+  totalEl.textContent = moneyEuro(total);
+  box.style.display = pending.length ? "flex" : "none";
+}
 function renderMarket(){
   var box = document.getElementById("marketList");
   document.getElementById("marketEmpty").style.display = pending.length ? "none" : "block";
@@ -1113,15 +1274,15 @@ function renderMarket(){
       '<div class="prod-head">' + thumbHTML(p.name, p.cat) +
       '<div class="item-main"><div class="item-name">' + esc(p.name) + '<span class="cat">' + esc(p.cat) + '</span></div>' +
       '<div class="item-meta">Planeado: ' + p.qty + ' ' + esc(p.unit) + '</div></div></div>' +
-      '<label><span class="mini-label">Cantidad</span><input type="number" min="0.25" step="0.25" value="' + esc(String(draft.qty != null ? draft.qty : p.qty)) + '" class="m-qty"></label>' +
+      '<label><span class="mini-label">Cantidad</span><input type="text" inputmode="decimal" autocomplete="off" pattern="[0-9]*[.,]?[0-9]*" aria-label="Cantidad de ' + esc(p.name) + '" value="' + esc(String(draft.qty != null ? draft.qty : p.qty)) + '" class="m-qty"></label>' +
       '<label><span class="mini-label">Precio por ' + esc(p.unit) + '</span><span class="price-wrap"><input type="number" min="0" step="0.01" placeholder="0.00" class="m-price" inputmode="decimal" value="' + esc(String(draft.price != null ? draft.price : "")) + '"></span></label>';
     var qtyInput = row.querySelector(".m-qty");
     var priceInput = row.querySelector(".m-price");
     // Guardar el borrador al escribir, sin re-renderizar (para no perder el foco)
-    qtyInput.addEventListener("input", function(){ marketDraft[p.id].qty = qtyInput.value; });
-    qtyInput.addEventListener("change", function(){ marketDraft[p.id].qty = qtyInput.value; });
-    priceInput.addEventListener("input", function(){ marketDraft[p.id].price = priceInput.value; });
-    priceInput.addEventListener("change", function(){ marketDraft[p.id].price = priceInput.value; });
+    qtyInput.addEventListener("input", function(){ marketDraft[p.id].qty = qtyInput.value; updateMarketEstimate(); });
+    qtyInput.addEventListener("change", function(){ marketDraft[p.id].qty = qtyInput.value; updateMarketEstimate(); });
+    priceInput.addEventListener("input", function(){ marketDraft[p.id].price = priceInput.value; updateMarketEstimate(); });
+    priceInput.addEventListener("change", function(){ marketDraft[p.id].price = priceInput.value; updateMarketEstimate(); });
     var btn = document.createElement("button");
     btn.className = "btn btn-primary"; btn.textContent = "Al carrito →";
     btn.addEventListener("click", function(){
@@ -1145,6 +1306,7 @@ function renderMarket(){
     row.appendChild(btn);
     box.appendChild(row);
   });
+  updateMarketEstimate();
 }
 
 // ---------- Carrito ----------
@@ -1164,20 +1326,17 @@ function renderCart(){
       '<div class="item-main"><div class="item-name">' + esc(it.name) + '</div>' +
       '<div class="item-meta">' + it.qty + ' ' + esc(it.unit) + ' × ' + money(it.price) + '</div></div>' +
       '<span class="subtotal">' + money(it.price*it.qty) + '</span>';
-    var back = document.createElement("button");
-    back.className = "btn btn-ghost btn-sm"; back.textContent = "↩ A la lista";
-    back.addEventListener("click", function(){
+    var del = document.createElement("button");
+    del.className = "icon-btn"; del.textContent = "✕"; del.title = "Eliminar del carrito y devolver a la Lista"; del.setAttribute("aria-label","Eliminar " + it.name + " del carrito y devolverlo a la Lista");
+    del.addEventListener("click", function(){
+      // Al eliminar un producto del carrito no desaparece: regresa a la
+      // sección Lista (addPending lo suma si ya estaba ahí con la misma
+      // unidad, repinta todo y guarda el cambio en la Sheet al instante).
       cart = cart.filter(function(x){ return x.id !== it.id; });
       addPending(it.name, it.qty, it.unit, it.cat);
-      toast("“" + it.name + "” volvió a la lista");
+      toast("“" + it.name + "” eliminado del carrito y de vuelta en la Lista");
     });
-    var del = document.createElement("button");
-    del.className = "icon-btn"; del.textContent = "✕"; del.title = "Sacar del carrito"; del.setAttribute("aria-label","Sacar " + it.name + " del carrito");
-    del.addEventListener("click", function(){
-      cart = cart.filter(function(x){ return x.id !== it.id; });
-      renderAll(); toast("“" + it.name + "” fuera del carrito");
-    });
-    li.appendChild(back); li.appendChild(del);
+    li.appendChild(del);
     list.appendChild(li);
   });
 }
@@ -1217,6 +1376,8 @@ document.getElementById("checkoutBtn").addEventListener("click", function(){
 
 // ---------- Historial ----------
 function renderHistory(){
+  var lastEl = document.getElementById("histLastTotal");
+  if(lastEl) lastEl.textContent = money(purchases.length ? purchases[0].total : 0);
   var box = document.getElementById("histList");
   document.getElementById("histEmpty").style.display = purchases.length ? "none" : "block";
   document.getElementById("histActions").style.display = purchases.length ? "flex" : "none";
@@ -1227,7 +1388,7 @@ function renderHistory(){
     var n = h.items.reduce(function(s,i){ return s+i.qty; }, 0);
     var head = document.createElement("button");
     head.className = "hist-head";
-    head.innerHTML = '<span><span class="hist-date">' + esc(h.store || "Compra de mercado") + '</span>' +
+    head.innerHTML = '<span><span class="hist-date">' + esc(h.store || "Total de la última Compra") + '</span>' +
       '<span class="hist-meta" style="display:block">' + fmtDate(h.dateISO) + ' · ' + h.items.length + ' productos (' + n + ' en total)</span></span>' +
       '<span class="hist-total">' + money(h.total) + (openHist[h.id] ? ' ▴' : ' ▾') + '</span>';
     head.addEventListener("click", function(){ openHist[h.id] = !openHist[h.id]; renderHistory(); });
@@ -1267,7 +1428,7 @@ document.getElementById("downloadBtn").addEventListener("click", function(){
   if(!purchases.length) return;
   var lines = ["HISTORIAL DE COMPRAS", "====================", ""];
   purchases.slice().reverse().forEach(function(h){
-    lines.push((h.store || "Compra de mercado") + " — " + fmtDate(h.dateISO));
+    lines.push((h.store || "Total de la última Compra") + " — " + fmtDate(h.dateISO));
     h.items.forEach(function(i){ lines.push("  • " + i.name + " — " + i.qty + " " + i.unit + " x " + money(i.price) + " = " + money(i.qty*i.price)); });
     lines.push("  TOTAL: " + money(h.total)); lines.push("");
   });
