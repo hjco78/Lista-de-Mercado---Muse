@@ -934,6 +934,18 @@ var lastSyncAt = null, lastRemoteUpdatedAt = "";
 function snapshotState(){
   return { pending: JSON.parse(JSON.stringify(pending)), cart: JSON.parse(JSON.stringify(cart)), purchases: JSON.parse(JSON.stringify(purchases)), categories: categories.slice(), units: units.slice(), updatedAt: new Date().toISOString() };
 }
+// Apps Script puede tardar mucho en responder (arranque en frío: se han
+// medido ~16s en una simple lectura). Sin límite, una petición colgada
+// dejaba la ventana de guardado congelada para siempre; con límite, el
+// guardado entra en la cola de reintentos y la ventana puede terminar.
+function fetchWithTimeout(url, opts, timeoutMs){
+  opts = opts || {};
+  if(typeof AbortController === "undefined") return fetch(url, opts);
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, timeoutMs || 60000);
+  opts.signal = ctrl.signal;
+  return fetch(url, opts).then(function(r){ clearTimeout(timer); return r; }, function(err){ clearTimeout(timer); throw err; });
+}
 function setSyncUI(state, detail){
   var bar = document.getElementById("syncBar");
   var dot = document.getElementById("syncDot"), title = document.getElementById("syncTitle"), det = document.getElementById("syncDetail"), q = document.getElementById("syncQueue");
@@ -997,7 +1009,7 @@ function flushQueue(){
   isFlushing = true;
   setSyncUI("busy", "Guardando en tu Google Sheet…");
   var snap = queuedSnapshot;
-  return fetch(syncRuntimeUrl, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({action:"saveState", state:snap}), cache:"no-store" })
+  return fetchWithTimeout(syncRuntimeUrl, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({action:"saveState", state:snap}), cache:"no-store" }, 60000)
     .then(function(r){ return r.text().then(function(txt){ return {status:r.status, txt:txt}; }); })
     .then(function(res){
       // Confirmación ESTRICTA: solo se da por guardado si Apps Script responde
@@ -1071,7 +1083,7 @@ function autoRefreshFromSheet(){
   if(isAutoRefreshing || !syncRuntimeUrl || queuedSnapshot) return Promise.resolve(false);
   isAutoRefreshing = true;
   var sep = syncRuntimeUrl.indexOf("?") === -1 ? "?" : "&";
-  return fetch(syncRuntimeUrl + sep + "action=getState&t=" + Date.now(), { method:"GET", cache:"no-store" })
+  return fetchWithTimeout(syncRuntimeUrl + sep + "action=getState&t=" + Date.now(), { method:"GET", cache:"no-store" }, 60000)
     .then(function(r){ return r.text(); })
     .then(function(txt){
       var data = null;
@@ -1083,8 +1095,13 @@ function autoRefreshFromSheet(){
     })
     .catch(function(){ isAutoRefreshing = false; return false; });
 }
+var isLoadingRemote = false;
 function loadFromSheet(opts){
   opts = opts || {};
+  // La revisión cada 5s no debe apilar lecturas: si una lectura tarda ~16s,
+  // sin este freno habría 3-4 peticiones a la vez saturando Apps Script y
+  // haciendo aún más lento el guardado que espera la ventana de progreso.
+  if(opts.silent && (isLoadingRemote || isAutoRefreshing || isFlushing)) return Promise.resolve(false);
   if(!syncRuntimeUrl){ setSyncUI("off"); syncBooted = true; return Promise.resolve(false); }
   if(navigator.onLine===false){ if(!opts.silent) toast("Sin internet: sigo con los datos de esta sesión y reintento solo"); syncBooted = true; scheduleRetry("load"); return Promise.resolve(false); }
   setSyncUI("busy", "Cargando datos desde tu Google Sheet…");
@@ -1096,9 +1113,11 @@ function loadFromSheet(opts){
   var localHadData = !!(localSnap && (localSnap.pending.length || localSnap.cart.length || localSnap.purchases.length));
   // Sin caché y con marca de tiempo: la revisión «en tiempo real» no puede
   // recibir una respuesta guardada por el navegador o por Google.
-  return fetch(syncRuntimeUrl + (syncRuntimeUrl.indexOf("?")===-1 ? "?" : "&") + "action=getState&t=" + Date.now(), { method:"GET", cache:"no-store" })
+  isLoadingRemote = true;
+  return fetchWithTimeout(syncRuntimeUrl + (syncRuntimeUrl.indexOf("?")===-1 ? "?" : "&") + "action=getState&t=" + Date.now(), { method:"GET", cache:"no-store" }, 60000)
     .then(function(r){ return r.text(); })
     .then(function(txt){
+      isLoadingRemote = false;
       var data = {}; try{ data = JSON.parse(txt); }catch(e){ throw new Error("Respuesta no válida de Apps Script: revisa que la URL sea /exec y el acceso del despliegue sea «Cualquier persona»"); }
       if(data.ok===false) throw new Error(data.error||"Error");
       syncBooted = true; retryAttempt = 0;
@@ -1116,6 +1135,7 @@ function loadFromSheet(opts){
       return true;
     })
     .catch(function(){
+      isLoadingRemote = false;
       syncBooted = true;
       if(!opts.silent) toast("No se pudo conectar con Apps Script: revisa la URL y el despliegue");
       scheduleRetry("load");
@@ -1130,7 +1150,7 @@ function loadFromSheet(opts){
 function ensureRemoteSchema(){
   if(!syncRuntimeUrl) return Promise.resolve(false);
   var sep = syncRuntimeUrl.indexOf("?")===-1 ? "?" : "&";
-  return fetch(syncRuntimeUrl + sep + "action=setup&t=" + Date.now(), { method:"GET", cache:"no-store" })
+  return fetchWithTimeout(syncRuntimeUrl + sep + "action=setup&t=" + Date.now(), { method:"GET", cache:"no-store" }, 60000)
     .then(function(r){ return r.text(); })
     .then(function(txt){ var d={}; try{ d=JSON.parse(txt); }catch(e){} return !!(d && d.ok!==false); })
     .catch(function(){ return false; });
@@ -1784,10 +1804,14 @@ editOverlay.addEventListener("click", function(e){ if(e.target === editOverlay) 
 // - Al borrar: primero una advertencia; solo si se autoriza,
 //   «Borrando este registro…» 0% → 100% y «Borrado con Éxito»
 //   con icono de checklist.
-// La barra llega al 100% cuando la Sheet confirma el cambio y la
-// app ya se autorefrescó releyéndola (flushQueue →
-// autoRefreshFromSheet). Si no hay conexión, el cambio queda en
-// cola y la ventana lo dice en vez de fingir el éxito.
+// La barra llega al 100% en cuanto la Sheet confirma el guardado
+// (la cola queda vacía). El autorefresco releyendo la Sheet sigue
+// en segundo plano y repinta la app al llegar: NO se espera a esa
+// lectura, porque Apps Script puede tardar ~16s en responderla y
+// antes la ventana se quedaba congelada en el 92% hasta agotar su
+// límite de 15s aunque el guardado ya estaba confirmado. Si no
+// hay conexión, el cambio queda en cola y la ventana lo dice en
+// vez de fingir el éxito.
 // ============================================================
 var operationInProgress = false;
 var pendingConfirm = null;
@@ -1805,7 +1829,10 @@ function waitForSync(timeoutMs){
     if(!syncRuntimeUrl){ resolve(true); return; } // modo local: ya quedó aplicado
     var started = Date.now();
     (function check(){
-      if(!queuedSnapshot && !isFlushing && !isAutoRefreshing){ resolve(true); return; }
+      // Confirmado = la Sheet aceptó el guardado y la cola quedó vacía.
+      // No se espera al autorefresco (isAutoRefreshing): esa relectura
+      // puede tardar más que todo el guardado y congelaba la ventana.
+      if(!queuedSnapshot && !isFlushing){ resolve(true); return; }
       if(Date.now() - started >= timeoutMs){ resolve(false); return; }
       setTimeout(check, 60);
     })();
@@ -1839,20 +1866,35 @@ function performOperation(kind, action, opts){
   var pct = 0;
   function paint(){
     fill.style.width = pct + "%";
-    pctEl.textContent = Math.round(pct) + "%";
-    bar.setAttribute("aria-valuenow", String(Math.round(pct)));
+    // Hasta que la Sheet confirme no se muestra el 100%: el texto va
+    // por debajo (floor) y solo el éxito pone pct = 100.
+    pctEl.textContent = Math.floor(pct) + "%";
+    bar.setAttribute("aria-valuenow", String(Math.floor(pct)));
   }
   paint();
-  // Barra rápida: sube deprisa hasta el 92% mientras la Sheet confirma.
+  // Barra rápida: sube deprisa hasta el 92% y después sigue avanzando
+  // despacio hacia el 99% mientras la Sheet confirma, para que nunca
+  // parezca congelada aunque Apps Script tarde. El 100% llega solo
+  // con la confirmación real del guardado.
+  var tickStarted = Date.now(), slowNoteShown = false;
   var tick = setInterval(function(){
     if(pct < 70) pct = Math.min(70, pct + 6);
     else if(pct < 92) pct = Math.min(92, pct + 2);
+    else pct = Math.min(99, pct + Math.max(0.03, (99.5 - pct) * 0.01));
     paint();
+    if(!slowNoteShown && syncRuntimeUrl && Date.now() - tickStarted > 10000){
+      slowNoteShown = true;
+      sub.textContent = "Tu Google Sheet está tardando en confirmar, pero sigue guardando. No cierres esta pestaña…";
+    }
   }, 30);
   function runAction(){
     var actionError = null;
     try{ action(); }catch(e){ actionError = e; }
-    return waitForSync(15000).then(function(confirmed){
+    // Límite amplio: un guardado en frío de Apps Script puede pasar de
+    // 15s; con el límite antiguo la ventana moría en el 92% («en cola»)
+    // aunque la Sheet confirmara segundos después. 90s cubre también
+    // un reintento automático si la primera petición se corta.
+    return waitForSync(90000).then(function(confirmed){
       return { confirmed: confirmed, actionError: actionError };
     });
   }
@@ -1860,7 +1902,7 @@ function performOperation(kind, action, opts){
     ? new Promise(function(resolve){
         var started = Date.now();
         (function check(){
-          if(syncBooted || Date.now() - started >= 15000){ resolve(); return; }
+          if(syncBooted || Date.now() - started >= 60000){ resolve(); return; }
           setTimeout(check, 60);
         })();
       })
@@ -1888,7 +1930,7 @@ function performOperation(kind, action, opts){
     sub.textContent = "";
     successText.textContent = isDelete ? "Borrado con Éxito" : "Guardado con Éxito";
     countdownEl.textContent = syncRuntimeUrl
-      ? "La app se ha actualizado automáticamente desde tu Google Sheet."
+      ? "Confirmado por tu Google Sheet. La app se actualiza automáticamente."
       : "La app se ha actualizado automáticamente.";
     success.classList.add("show");
     setTimeout(function(){
