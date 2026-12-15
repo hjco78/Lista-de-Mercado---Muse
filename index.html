@@ -232,23 +232,21 @@
   .edit-preview strong{display:block;line-height:1.3;word-break:break-word}
   .edit-preview span{color:var(--muted);font-size:.86rem}
 
-  /* Ventana de guardado con progreso */
+  /* Ventana rápida de guardado: 0% → 100% y se cierra sin esperar a la Sheet */
   .save-overlay{z-index:90;background:rgba(10,18,12,.62)}
   .save-modal{max-width:440px;text-align:center;padding:28px 24px}
   .save-modal h2{margin:0 0 6px;font-size:1.3rem}
   .save-modal p{margin:0;color:var(--muted);font-size:.94rem;line-height:1.5}
   .progress-track{height:16px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:20px 0 10px}
-  .progress-fill{height:100%;width:0%;background:var(--primary);border-radius:999px;transition:width .12s linear}
+  .progress-fill{height:100%;width:0%;background:var(--primary);border-radius:999px}
+  .progress-fill.danger{background:var(--danger)}
   .progress-pct{font-weight:800;font-size:1.4rem;letter-spacing:-.02em}
   .save-success{display:none;margin-top:14px}
   .save-success.show{display:block}
-  .save-check{width:58px;height:58px;border-radius:50%;background:var(--primary-soft);color:var(--primary-strong);display:grid;place-items:center;margin:0 auto 10px;font-size:1.7rem;font-weight:800}
+  .save-check{width:58px;height:58px;border-radius:50%;background:var(--primary-soft);color:var(--primary-strong);display:grid;place-items:center;margin:0 auto 10px}
+  .save-check svg{width:34px;height:34px}
   .save-success strong{display:block;font-size:1.12rem;color:var(--primary-strong)}
   .save-countdown{margin-top:10px;font-size:.88rem;color:var(--muted)}
-  .progress-fill.danger{background:var(--danger)}
-  .save-check svg{width:34px;height:34px}
-  .save-close-btn{display:none;margin:16px auto 0}
-  .save-close-btn.show{display:inline-flex}
   /* Ventana de advertencia antes de borrar */
   .confirm-overlay{z-index:95;background:rgba(10,18,12,.62)}
   .confirm-modal{max-width:440px;text-align:center;padding:28px 24px}
@@ -417,7 +415,7 @@
   <section class="panel active" id="panel-lista">
     <div class="card"><div class="card-body">
       <h2>Agregar producto</h2>
-      <p class="sub">Elige el producto en el desplegable: ahí están todos los productos guardados en <strong>Configuración → Productos</strong>, y al seleccionar uno, su <strong>unidad</strong> y su <strong>categoría</strong> se completan automáticamente. Cada vez que pulses <strong>Agregar</strong>, el producto se guarda al instante en tu Google Sheet y la app se actualiza desde ella.</p>
+      <p class="sub">Elige el producto en el desplegable: ahí están todos los productos guardados en <strong>Configuración → Productos</strong>, y al seleccionar uno, su <strong>unidad</strong> y su <strong>categoría</strong> se completan automáticamente. Cada vez que pulses <strong>Agregar</strong>, el producto aparece al instante en tu lista y se guarda en tu Google Sheet en segundo plano.</p>
       <form id="addForm" class="form-grid" novalidate>
         <label class="field wide"><span>Producto *</span><select id="fName" aria-label="Producto guardado en Configuración"><option value="">Selecciona un producto</option></select></label>
         <label class="field"><span>Cantidad</span><input id="fQty" type="number" step="any" value="1" inputmode="decimal"></label>
@@ -459,7 +457,7 @@
   <section class="panel" id="panel-mercado">
     <div class="card"><div class="card-body">
       <h2>En el mercado: pon el precio</h2>
-      <p class="sub">Busca el producto en el anaquel, escribe su precio por unidad y pásalo al carrito. Puedes ajustar la cantidad si llevas más o menos de lo planeado. Cada vez que pulses <strong>Al carrito</strong>, el cambio se guarda al instante en tu Google Sheet y la app se actualiza desde ella.</p>
+      <p class="sub">Busca el producto en el anaquel, escribe su precio por unidad y pásalo al carrito. Puedes ajustar la cantidad si llevas más o menos de lo planeado. Cada vez que pulses <strong>Al carrito</strong>, el cambio se aplica al instante y se guarda en tu Google Sheet en segundo plano.</p>
       <div class="market-estimate" id="marketEstimate" role="status" aria-live="polite" style="display:none">
         <span>Total estimado a pagar:</span>
         <strong id="marketEstimateTotal">0,00&nbsp;€</strong>
@@ -564,7 +562,7 @@
       <h3>Base de datos en Google Sheets — conexión permanente (GitHub + Apps Script)</h3>
       <p class="sub">Tu Sheet vive en Google Drive y tu app en GitHub. El puente permanente entre ambas es una <strong>Web App de Apps Script</strong> publicada una sola vez. Su URL <strong>ya viene puesta en el código</strong> de este archivo (<code>APPS_SCRIPT_URL</code>), así que la app queda enlazada desde el primer momento: al abrir carga desde la Sheet, cada guardado se escribe en la Sheet en tiempo real, reconecta sola si falla internet y ningún cambio se pierde.</p>
       <p class="sub">Hoja enlazada: <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1HkftTVBhmEyWmPXYBRXvPuELpTXJU1nXogB3gcD1ikE/edit?usp=sharing" target="_blank" rel="noopener">lista mercado MUSE ↗</a> · ID: <code>1HkftTVBhmEyWmPXYBRXvPuELpTXJU1nXogB3gcD1ikE</code>. No se toca la pestaña oculta «Datos (no editar)».</p>
-      <p class="sub"><strong>Creación automática, sin crear nada a mano:</strong> en la primera conexión (y en cada sincronización) el Apps Script crea solo las pestañas que falten y repara los encabezados incompletos o desordenados <strong>sin borrar los datos que ya existan</strong>: si la primera fila ya es un encabezado lo corrige en su sitio, y si es un dato, inserta el encabezado encima sin eliminar esa fila. Estructura que crea y mantiene: <strong>Lista</strong> (id, nombre, cantidad, unidad, categoria, precio) · <strong>Carrito</strong> (id, nombre, cantidad, unidad, categoria, precio) · <strong>Historial</strong> (id, fechaISO, tienda, total) · <strong>Detalle</strong> (compraId, nombre, cantidad, unidad, categoria, precio) · <strong>Config</strong> (tipo, valor). No necesitas crear ninguna pestaña ni escribir ningún campo en la Sheet.</p>
+      <p class="sub"><strong>Creación automática, sin crear nada a mano:</strong> en la primera conexión (acción <code>setup</code>) el Apps Script crea solo las pestañas que falten y repara los encabezados incompletos o desordenados; en las lecturas y guardados normales ya no repite ese trabajo —solo actúa si falta una pestaña— para que la conexión sea lo más rápida posible. Todo ello <strong>sin borrar los datos que ya existan</strong>: si la primera fila ya es un encabezado lo corrige en su sitio, y si es un dato, inserta el encabezado encima sin eliminar esa fila. Estructura que crea y mantiene: <strong>Lista</strong> (id, nombre, cantidad, unidad, categoria, precio) · <strong>Carrito</strong> (id, nombre, cantidad, unidad, categoria, precio) · <strong>Historial</strong> (id, fechaISO, tienda, total) · <strong>Detalle</strong> (compraId, nombre, cantidad, unidad, categoria, precio) · <strong>Config</strong> (tipo, valor). No necesitas crear ninguna pestaña ni escribir ningún campo en la Sheet.</p>
 
       <label class="field"><span>URL de tu Web App de Apps Script (termina en /exec)</span></label>
       <div class="sync-input-row">
@@ -584,19 +582,24 @@
       <ol class="steps-ol">
         <li><strong>Abre tu Sheet</strong> y ve a <strong>Extensiones → Apps Script</strong>.</li>
         <li><strong>Borra</strong> el contenido de <code>Code.gs</code>, <strong>pega el código</strong> de abajo completo y pulsa Guardar.</li>
-        <li><strong>Implementar → Nueva implementación → Aplicación web</strong>: Ejecutar como <strong>Yo</strong>, Acceso: <strong>Cualquier persona</strong>. Pulsa Implementar y autoriza.</li>
+        <li>Si es la primera vez: <strong>Implementar → Nueva implementación → Aplicación web</strong>: Ejecutar como <strong>Yo</strong>, Acceso: <strong>Cualquier persona</strong>. Pulsa Implementar y autoriza. Si ya existía una implementación, edítala (lápiz en <strong>Administrar implementaciones</strong>) y elige <strong>Nueva versión</strong> para conservar la misma URL.</li>
         <li><strong>Copia la URL</strong> que termina en <code>/exec</code> y pégala en el campo de arriba → <strong>Guardar conexión y probar</strong>. En ese primer contacto la app pide al script que cree y repare automáticamente todas las pestañas y campos (acción <code>setup</code>); no tienes que crear ninguna hoja a mano ni volver a Configuración para esto.</li>
         <li><strong>Para GitHub (permanente):</strong> la URL ya está puesta en este archivo, en <code>var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycb…/exec"</code>, así que basta con subirlo a GitHub tal cual: la app publicada nace ya enlazada y nunca pierde la conexión. Si un día redespliegas el script y cambia la URL, actualízala en ese sitio del código.</li>
       </ol>
-      <p class="sub" style="margin-top:10px"><strong>Guardado y borrado en tiempo real, sin latencia:</strong> cada vez que agregas un producto, una categoría, una unidad, un precio o una cantidad, el cambio se refleja de inmediato en la app y se guarda automáticamente en la Sheet en ese mismo momento, mostrando una ventana flotante con barra de progreso rápida del 0% al 100% («Guardando…» → «Guardado con Éxito» con su icono de checklist). Cada vez que borras un registro, primero sale una advertencia y solo si lo autorizas aparece la ventana «Borrando este registro…» → «Borrado con Éxito». Al terminar, la app se autorefresca releyendo la Sheet. Todos los montos de la app están en <strong>euros (€)</strong>.</p>
-      <p class="sub" style="margin-top:10px"><strong>Cómo no se pierde nada:</strong> cada pulsación —<strong>Agregar</strong> en la Lista, <strong>Al carrito</strong> en el Mercado y <strong>Cerrar compra</strong> hacia el Historial— guarda <strong>al instante</strong> en la Sheet: el cambio entra en la cola de sincronización y sube sin esperar a la revisión periódica, y en cuanto la Sheet <strong>confirma con ok</strong>, la app se <strong>autorefresca releyendo la Sheet</strong> y vuelve a pintar Lista, Carrito e Historial con lo guardado. Si Apps Script devuelve una página HTML o un error (URL /dev en vez de /exec, despliegue sin acceso «Cualquier persona» o versión vieja desplegada), el cambio <strong>no</strong> se descarta: queda en cola, la app avisa y reintenta sola con esperas crecientes (2s, 5s, 10s, 20s, 40s, 60s), se reconecta al volver la conexión (<em>online</em>), sube lo pendiente al ocultar o cerrar la pestaña, y cada 5 segundos comprueba si hay datos nuevos en la Sheet sin usar respuestas en caché. Al conectar, los registros que ya tuvieras en local se suben a la Sheet en vez de pisarse. No cierres la pestaña mientras el indicador diga que hay cambios en cola.</p>
-      <p class="sub" style="margin-top:10px"><strong>⚠ Si ya habías desplegado el script antes:</strong> guardar el código nuevo en Apps Script <strong>no</strong> actualiza lo que está en vivo. La URL /exec sigue ejecutando la versión de la implementación existente hasta que creas una <strong>nueva implementación</strong> (Implementar → Nueva implementación → Aplicación web, acceso «Cualquier persona») o editas la implementación y eliges la versión nueva. Si la Sheet no recibe registros, este es el motivo más frecuente: vuelve a implementar con el Code.gs actual y pega aquí la URL /exec resultante.</p>
+      <p class="sub" style="margin-top:10px"><strong>Guardado y borrado en tiempo real, con la menor latencia posible:</strong> cada cambio se refleja de inmediato en la app y la ventana de guardado sube rápida del 0% al 100% y se cierra sin esperar a la Sheet. El envío a la Sheet va en segundo plano: los cambios seguidos se agrupan en un solo envío, nunca hay dos peticiones a la vez, la revisión periódica se pausa mientras se guarda y no se relee toda la Sheet tras cada guardado. Cada vez que borras un registro, primero sale una advertencia y solo si lo autorizas se borra. Todos los montos de la app están en <strong>euros (€)</strong>.</p>
+      <p class="sub" style="margin-top:10px"><strong>Cómo no se pierde nada:</strong> cada pulsación —<strong>Agregar</strong> en la Lista, <strong>Al carrito</strong> en el Mercado y <strong>Cerrar compra</strong> hacia el Historial— entra en la cola de sincronización y sube a la Sheet en segundo plano, agrupada con los cambios seguidos en un solo envío. Si Apps Script devuelve una página HTML o un error (URL /dev en vez de /exec, despliegue sin acceso «Cualquier persona» o versión vieja desplegada), el cambio <strong>no</strong> se descarta: queda en cola, la app avisa y reintenta sola con esperas crecientes (2s, 5s, 10s, 20s, 40s, 60s), se reconecta al volver la conexión (<em>online</em>), sube lo pendiente al ocultar o cerrar la pestaña, y cada 20 segundos comprueba si hay datos nuevos en la Sheet (pausada mientras haya un guardado en curso). Al conectar, los registros que ya tuvieras en local se suben a la Sheet en vez de pisarse. No cierres la pestaña mientras el indicador diga que hay cambios en cola.</p>
+      <p class="sub" style="margin-top:10px"><strong>⚡ Code.gs nuevo, optimizado para mínima latencia:</strong> el código de abajo ya no repara las pestañas en cada llamada (solo en la primera conexión o si falta una), lee cada pestaña una sola vez y al guardar solo reescribe las pestañas que cambiaron. Para activarlo: pega este código en <strong>Extensiones → Apps Script</strong>, guarda, y en <strong>Implementar → Administrar implementaciones</strong> edita la implementación existente (lápiz), elige <strong>Nueva versión</strong> y pulsa <strong>Implementar</strong>. Así la dirección de conexión <code>/exec</code> <strong>no cambia</strong> y la app sigue en GitHub tal cual. Mientras no lo actualices, la app sigue funcionando con el puente anterior, solo que más lento.</p>
+      <p class="sub" style="margin-top:10px"><strong>⚠ Si ya habías desplegado el script antes:</strong> guardar el código nuevo en Apps Script <strong>no</strong> actualiza lo que está en vivo. Para activarlo sin cambiar la dirección de conexión: <strong>Implementar → Administrar implementaciones</strong>, edita la implementación existente con el lápiz, elige <strong>Nueva versión</strong> y pulsa <strong>Implementar</strong>. No crees una implementación nueva: eso cambiaría la URL /exec y la app de GitHub dejaría de estar enlazada. Si la Sheet no recibe registros, este es el motivo más frecuente: falta crear esa nueva versión de la implementación existente.</p>
 
       <label class="field" style="margin-top:12px"><span>Código de Apps Script — Code.gs (copiar completo)</span></label>
-      <textarea class="code-box" id="appsScriptCode" readonly spellcheck="false">// Lista de mercado — Apps Script (pegar en Extensiones &gt; Apps Script de tu hoja)
-// AUTO-SETUP: en la primera conexión (doGet/doPost) crea solo todas las pestañas
-// y campos que la app necesita y repara encabezados sin borrar datos.
-// NUNCA toca la pestaña protegida «Datos (no editar)» ni borra hojas existentes.
+      <textarea class="code-box" id="appsScriptCode" readonly spellcheck="false">// Lista de mercado — Apps Script OPTIMIZADO (mínima latencia)
+// Pegar en Extensiones &gt; Apps Script de tu hoja y actualizar la
+// implementación existente con «Nueva versión»: la URL /exec no cambia.
+// - No repara pestañas en cada llamada: solo en setup, en la primera
+//   conexión o si falta una pestaña (resultado en caché 6 horas).
+// - Lee cada pestaña una sola vez por llamada, en rango acotado.
+// - Al guardar, solo reescribe las pestañas que cambiaron, en bloque.
+// - Respuesta mínima. NUNCA toca la pestaña «Datos (no editar)».
 const SPREADSHEET_ID = '1HkftTVBhmEyWmPXYBRXvPuELpTXJU1nXogB3gcD1ikE';
 const PROTECTED_SHEET = 'Datos (no editar)';
 const SCHEMA = {
@@ -606,53 +609,154 @@ const SCHEMA = {
   'Detalle': ['compraId','nombre','cantidad','unidad','categoria','precio'],
   'Config': ['tipo','valor']
 };
-function ss_(){ try{ var s=SpreadsheetApp.getActiveSpreadsheet(); if(s) return s; }catch(e){} return SpreadsheetApp.openById(SPREADSHEET_ID); }
-function sheet_(n){ if(n===PROTECTED_SHEET) throw new Error('Hoja protegida, no se toca: '+n); var ss=ss_(); var sh=ss.getSheetByName(n); if(!sh) sh=ss.insertSheet(n); return sh; }
-function ensureSheet_(n){
-  var h=SCHEMA[n]; if(!h) return null; if(n===PROTECTED_SHEET) return null;
-  var sh=sheet_(n);
-  if(sh.getMaxColumns()&lt;h.length) sh.insertColumnsAfter(sh.getMaxColumns(), h.length-sh.getMaxColumns());
-  if(sh.getLastRow()===0){
-    sh.getRange(1,1,1,h.length).setValues([h]);
+const READY_KEY = 'listaMercadoSchemaReadyV2';
+var _ss = null;
+function ss_(){
+  if(_ss) return _ss;
+  try{ _ss = SpreadsheetApp.getActiveSpreadsheet(); }catch(e){}
+  if(!_ss) _ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  return _ss;
+}
+function sheets_(){
+  var ss = ss_(), map = {};
+  Object.keys(SCHEMA).forEach(function(n){ map[n] = ss.getSheetByName(n); });
+  return map;
+}
+// Crea/repara UNA pestaña y su encabezado sin borrar datos. Solo se
+// ejecuta cuando hace falta (setup, primera vez o pestaña ausente),
+// nunca en cada lectura/guardado: eso era la mayor latencia.
+function ensureSheet_(map, n){
+  var h = SCHEMA[n];
+  if(!h || n === PROTECTED_SHEET) return;
+  var sh = map[n];
+  if(!sh){ sh = ss_().insertSheet(n); map[n] = sh; }
+  if(sh.getMaxColumns() &lt; h.length) sh.insertColumnsAfter(sh.getMaxColumns(), h.length - sh.getMaxColumns());
+  var repaired = false;
+  if(sh.getLastRow() === 0){
+    sh.getRange(1,1,1,h.length).setValues([h]); repaired = true;
   } else {
-    var first=sh.getRange(1,1,1,h.length).getValues()[0].map(function(v){ return String(v).trim(); });
-    var exact=h.every(function(x,i){ return first[i]===x; });
+    var first = sh.getRange(1,1,1,h.length).getValues()[0].map(function(v){ return String(v).trim(); });
+    var exact = h.every(function(x,i){ return first[i] === x; });
     if(!exact){
-      var blank=first.every(function(v){ return v===''; });
-      var matches=first.filter(function(v){ return h.indexOf(v)!==-1; }).length;
-      if(blank){
-        // Fila 1 vacía: se escribe el encabezado ahí, los datos de abajo quedan intactos
-        sh.getRange(1,1,1,h.length).setValues([h]);
-      } else if(matches&gt;=1){
-        // Fila 1 ya parece encabezado (parcial o desordenado): se repara solo esa fila
-        sh.getRange(1,1,1,h.length).setValues([h]);
-      } else {
-        // Fila 1 es un dato, no un encabezado: se inserta el encabezado encima sin borrar nada
-        sh.insertRowBefore(1);
-        sh.getRange(1,1,1,h.length).setValues([h]);
-      }
+      var blank = first.every(function(v){ return v === ''; });
+      var matches = first.filter(function(v){ return h.indexOf(v) !== -1; }).length;
+      if(!blank &amp;&amp; matches === 0) sh.insertRowBefore(1); // fila 1 es un dato: encabezado encima, sin borrar nada
+      sh.getRange(1,1,1,h.length).setValues([h]); repaired = true;
     }
   }
-  try{ sh.setFrozenRows(1); sh.getRange(1,1,1,h.length).setFontWeight('bold'); }catch(e){}
-  return sh;
+  if(repaired){ try{ sh.setFrozenRows(1); sh.getRange(1,1,1,h.length).setFontWeight('bold'); }catch(e){} }
 }
-function ensure_(){ var created=[]; Object.keys(SCHEMA).forEach(function(n){ var existed=!!ss_().getSheetByName(n); ensureSheet_(n); if(!existed) created.push(n); }); return created; }
-function setup(){ return ensure_(); }
+function ensure_(map, force){
+  var names = Object.keys(SCHEMA);
+  var missing = names.some(function(n){ return !map[n]; });
+  if(!force &amp;&amp; !missing){
+    try{ if(CacheService.getScriptCache().get(READY_KEY)) return []; }catch(e){}
+  }
+  var created = [];
+  names.forEach(function(n){
+    var existed = !!map[n];
+    ensureSheet_(map, n);
+    if(!existed) created.push(n);
+  });
+  try{ CacheService.getScriptCache().put(READY_KEY, '1', 21600); }catch(e){}
+  return created;
+}
+function setup(){ return ensure_(sheets_(), true); }
 function out_(o){ return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-function rows_(n){ var sh=ensureSheet_(n); var v=sh.getDataRange().getValues(); var r=[]; for(var i=1;i&lt;v.length;i++){ if(String(v[i][0]).trim()==='') continue; r.push(v[i]); } return r; }
-function write_(n,h,rows){
-  var sh=ensureSheet_(n);
-  var maxCols=Math.max(sh.getMaxColumns(), h.length);
-  // Solo se limpian las filas de datos (desde la 2); el encabezado se reescribe, no se borra ninguna hoja
-  if(sh.getLastRow()&gt;1) sh.getRange(2,1,sh.getLastRow()-1,maxCols).clearContent();
-  sh.getRange(1,1,1,h.length).setValues([h]);
-  if(rows &amp;&amp; rows.length){ var padded=rows.map(function(row){ var r=Array.prototype.slice.call(row,0,h.length); while(r.length&lt;h.length) r.push(''); return r; }); sh.getRange(2,1,padded.length,h.length).setValues(padded); }
-  return sh;
+// Una sola lectura acotada por pestaña (sin getDataRange de toda la hoja).
+function readRows_(sh, width){
+  var last = sh.getLastRow();
+  if(last &lt; 2) return [];
+  return sh.getRange(2,1,last-1,width).getValues().filter(function(r){ return String(r[0]).trim() !== ''; });
 }
-function getState_(){ var created=ensure_(); var pending=rows_('Lista').map(function(r){return{id:String(r[0]),name:String(r[1]),qty:Number(r[2])||1,unit:String(r[3]),cat:String(r[4]),price:(r[5]===''||r[5]==null?'':Number(r[5]))};}); var cart=rows_('Carrito').map(function(r){return{id:String(r[0]),name:String(r[1]),qty:Number(r[2])||1,unit:String(r[3]),cat:String(r[4]),price:Number(r[5])||0};}); var hist=rows_('Historial'); var det=rows_('Detalle'); var purchases=hist.map(function(h){return{id:String(h[0]),dateISO:String(h[1]),store:String(h[2]),total:Number(h[3])||0,items:det.filter(function(d){return String(d[0])===String(h[0]);}).map(function(d){return{name:String(d[1]),qty:Number(d[2])||1,unit:String(d[3]),cat:String(d[4]),price:Number(d[5])||0};})};}); var cfg=rows_('Config'); var categories=cfg.filter(function(r){return r[0]==='categoria';}).map(function(r){return String(r[1]);}); var units=cfg.filter(function(r){return r[0]==='unidad';}).map(function(r){return String(r[1]);}); var meta=null; cfg.forEach(function(r){ if(r[0]==='_updatedAt') meta=r; }); var res={ok:true,ensured:true,sheets:Object.keys(SCHEMA),created:created,pending:pending,cart:cart,purchases:purchases,updatedAt:meta?String(meta[1]):''}; if(categories.length) res.categories=categories; if(units.length) res.units=units; return res; }
-function saveState_(st){ var lock=LockService.getScriptLock(); lock.waitLock(30000); try{ ensure_(); write_('Lista',SCHEMA['Lista'],(st.pending||[]).map(function(p){return[p.id,p.name,p.qty,p.unit,p.cat,(p.price==null?'':p.price)];})); write_('Carrito',SCHEMA['Carrito'],(st.cart||[]).map(function(p){return[p.id,p.name,p.qty,p.unit,p.cat,p.price];})); write_('Historial',SCHEMA['Historial'],(st.purchases||[]).map(function(h){return[h.id,h.dateISO,h.store,h.total];})); var det=[]; (st.purchases||[]).forEach(function(h){(h.items||[]).forEach(function(i){det.push([h.id,i.name,i.qty,i.unit,i.cat,i.price]);});}); write_('Detalle',SCHEMA['Detalle'],det); var cfg=[]; (st.categories||[]).forEach(function(c){cfg.push(['categoria',c]);}); (st.units||[]).forEach(function(u){cfg.push(['unidad',u]);}); cfg.push(['_updatedAt',st.updatedAt||new Date().toISOString()]); write_('Config',SCHEMA['Config'],cfg); SpreadsheetApp.flush(); return {ok:true,ensured:true,updatedAt:st.updatedAt}; } finally{ lock.releaseLock(); } }
-function doGet(e){ try{ var a=(e &amp;&amp; e.parameter &amp;&amp; e.parameter.action)||'getState'; if(a==='setup'||a==='ensure') return out_({ok:true,ensured:true,sheets:Object.keys(SCHEMA),created:ensure_()}); return out_(getState_()); }catch(err){ return out_({ok:false,error:String(err)}); } }
-function doPost(e){ try{ var b=JSON.parse((e.postData &amp;&amp; e.postData.contents)||'{}'); if(b.action==='saveState') return out_(saveState_(b.state||{})); if(b.action==='setup'||b.action==='ensure') return out_({ok:true,ensured:true,sheets:Object.keys(SCHEMA),created:ensure_()}); return out_(getState_()); }catch(err){ return out_({ok:false,error:String(err)}); } }</textarea>
+function cell_(v){
+  if(v == null) return '';
+  if(v instanceof Date) return v.toISOString();
+  var s = String(v).trim();
+  if(s !== '' &amp;&amp; !isNaN(Number(s))) return String(Number(s));
+  return s;
+}
+function sameRows_(a, b, width){
+  if(a.length !== b.length) return false;
+  for(var i=0;i&lt;a.length;i++) for(var j=0;j&lt;width;j++) if(cell_(a[i][j]) !== cell_(b[i][j])) return false;
+  return true;
+}
+// Solo reescribe la pestaña si su contenido cambió, en un único bloque
+// (encabezado + filas). Si no cambió, cero escrituras.
+function writeIfChanged_(sh, h, rows){
+  if(sameRows_(readRows_(sh, h.length), rows, h.length)) return false;
+  var padded = rows.map(function(row){
+    var r = Array.prototype.slice.call(row, 0, h.length);
+    while(r.length &lt; h.length) r.push('');
+    return r;
+  });
+  var values = [h].concat(padded);
+  sh.getRange(1,1,values.length,h.length).setValues(values);
+  var last = sh.getLastRow();
+  if(last &gt; values.length) sh.getRange(values.length+1,1,last-values.length,h.length).clearContent();
+  return true;
+}
+function getState_(){
+  var map = sheets_();
+  ensure_(map, false);
+  var pending = readRows_(map['Lista'],6).map(function(r){ return {id:String(r[0]),name:String(r[1]),qty:Number(r[2])||1,unit:String(r[3]),cat:String(r[4]),price:(r[5]===''||r[5]==null?'':Number(r[5]))}; });
+  var cart = readRows_(map['Carrito'],6).map(function(r){ return {id:String(r[0]),name:String(r[1]),qty:Number(r[2])||1,unit:String(r[3]),cat:String(r[4]),price:Number(r[5])||0}; });
+  var byId = {};
+  readRows_(map['Detalle'],6).forEach(function(d){
+    var k = String(d[0]);
+    (byId[k] = byId[k] || []).push({name:String(d[1]),qty:Number(d[2])||1,unit:String(d[3]),cat:String(d[4]),price:Number(d[5])||0});
+  });
+  var purchases = readRows_(map['Historial'],4).map(function(h){
+    return {id:String(h[0]),dateISO:(h[1] instanceof Date ? h[1].toISOString() : String(h[1])),store:String(h[2]),total:Number(h[3])||0,items:byId[String(h[0])]||[]};
+  });
+  var categories = [], units = [], updatedAt = '';
+  readRows_(map['Config'],2).forEach(function(r){
+    if(r[0] === 'categoria') categories.push(String(r[1]));
+    else if(r[0] === 'unidad') units.push(String(r[1]));
+    else if(r[0] === '_updatedAt') updatedAt = (r[1] instanceof Date ? r[1].toISOString() : String(r[1]));
+  });
+  var res = {ok:true,pending:pending,cart:cart,purchases:purchases,updatedAt:updatedAt};
+  if(categories.length) res.categories = categories;
+  if(units.length) res.units = units;
+  return res;
+}
+function saveState_(st){
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try{
+    var map = sheets_();
+    ensure_(map, false);
+    var changed = false;
+    changed = writeIfChanged_(map['Lista'], SCHEMA['Lista'], (st.pending||[]).map(function(p){ return [p.id,p.name,p.qty,p.unit,p.cat,(p.price==null?'':p.price)]; })) || changed;
+    changed = writeIfChanged_(map['Carrito'], SCHEMA['Carrito'], (st.cart||[]).map(function(p){ return [p.id,p.name,p.qty,p.unit,p.cat,p.price]; })) || changed;
+    changed = writeIfChanged_(map['Historial'], SCHEMA['Historial'], (st.purchases||[]).map(function(h){ return [h.id,h.dateISO,h.store,h.total]; })) || changed;
+    var det = [];
+    (st.purchases||[]).forEach(function(h){ (h.items||[]).forEach(function(i){ det.push([h.id,i.name,i.qty,i.unit,i.cat,i.price]); }); });
+    changed = writeIfChanged_(map['Detalle'], SCHEMA['Detalle'], det) || changed;
+    var cfg = [];
+    (st.categories||[]).forEach(function(c){ cfg.push(['categoria',c]); });
+    (st.units||[]).forEach(function(u){ cfg.push(['unidad',u]); });
+    cfg.push(['_updatedAt', st.updatedAt || new Date().toISOString()]);
+    changed = writeIfChanged_(map['Config'], SCHEMA['Config'], cfg) || changed;
+    if(changed) SpreadsheetApp.flush();
+    return {ok:true,updatedAt:st.updatedAt || ''};
+  } finally{ lock.releaseLock(); }
+}
+function doGet(e){
+  try{
+    var a = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.action) || 'getState';
+    if(a === 'setup' || a === 'ensure') return out_({ok:true,created:ensure_(sheets_(), true)});
+    return out_(getState_());
+  }catch(err){ return out_({ok:false,error:String(err)}); }
+}
+function doPost(e){
+  try{
+    var b = JSON.parse((e.postData &amp;&amp; e.postData.contents) || '{}');
+    if(b.action === 'saveState') return out_(saveState_(b.state || {}));
+    if(b.action === 'setup' || b.action === 'ensure') return out_({ok:true,created:ensure_(sheets_(), true)});
+    return out_(getState_());
+  }catch(err){ return out_({ok:false,error:String(err)}); }
+}</textarea>
       <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
         <button class="btn btn-dark btn-sm" id="copyCodeBtn" type="button">📋 Copiar código Apps Script</button>
         <button class="btn btn-ghost btn-sm" id="downloadCodeBtn" type="button">⬇ Descargar Code.gs</button>
@@ -727,19 +831,18 @@ function doPost(e){ try{ var b=JSON.parse((e.postData &amp;&amp; e.postData.cont
   </div>
 </div>
 
-<!-- GUARDADO / BORRADO (barra de progreso rápida 0% → 100%) -->
+<!-- GUARDADO / BORRADO rápido: barra 0% → 100% y cierre sin esperar la confirmación lenta de la Sheet -->
 <div class="modal-overlay save-overlay" id="saveOverlay" hidden>
   <div class="modal save-modal" role="dialog" aria-modal="true" aria-labelledby="saveTitle" aria-live="polite">
     <h2 id="saveTitle">Guardando…</h2>
-    <p id="saveSub">Guardando en tu Google Sheet en tiempo real…</p>
+    <p id="saveSub">Aplicando el cambio…</p>
     <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="saveProgressBar"><div class="progress-fill" id="saveProgressFill"></div></div>
     <div class="progress-pct" id="saveProgressPct">0%</div>
     <div class="save-success" id="saveSuccess">
       <div class="save-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0"/><path d="m9 14 2 2 4-4"/></svg></div>
       <strong id="saveSuccessText">Guardado con Éxito</strong>
-      <p class="save-countdown" id="saveCountdown">La app se ha actualizado automáticamente desde tu Google Sheet.</p>
+      <p class="save-countdown" id="saveCountdown">Ya está en tu lista. Tu Google Sheet lo confirma en segundo plano.</p>
     </div>
-    <button class="btn btn-ghost save-close-btn" type="button" id="saveCloseBtn">Cerrar</button>
   </div>
 </div>
 
@@ -924,8 +1027,7 @@ var hasEverConnected = !!syncRuntimeUrl; // Si la URL ya viene en APPS_SCRIPT_UR
 var syncBooted = false;          // true tras el primer intento de carga
 var isApplyingRemote = false;    // evita re-guardar lo que acaba de llegar
 var isFlushing = false;
-var isAutoRefreshing = false;    // true mientras se relee la Sheet tras un guardado confirmado
-var queuedSnapshot = null;       // último estado pendiente de subir (cola de 1 snapshot completo, se sobrescribe con el más reciente: nunca se pierde el estado final)
+var queuedDirty = false;         // hay cambios sin confirmar; el snapshot se crea solo al enviar (no en cada repintado) y siempre con el estado más reciente: nunca se pierde el estado final
 var queuedCount = 0;             // nº de cambios acumulados sin confirmar
 var retryAttempt = 0;
 var retryTimer = null, debounceTimer = null, pollTimer = null;
@@ -936,8 +1038,8 @@ function snapshotState(){
 }
 // Apps Script puede tardar mucho en responder (arranque en frío: se han
 // medido ~16s en una simple lectura). Sin límite, una petición colgada
-// dejaba la ventana de guardado congelada para siempre; con límite, el
-// guardado entra en la cola de reintentos y la ventana puede terminar.
+// bloquearía la cola para siempre; con límite, el guardado entra en la
+// cola de reintentos y se vuelve a intentar solo.
 function fetchWithTimeout(url, opts, timeoutMs){
   opts = opts || {};
   if(typeof AbortController === "undefined") return fetch(url, opts);
@@ -966,6 +1068,13 @@ function setSyncUI(state, detail){
   var help = document.getElementById("connHelp");
   if(help && syncRuntimeUrl) help.innerHTML = "Conectado a: <code>" + esc(syncRuntimeUrl.slice(0,64)) + "…</code> · Hoja: lista mercado MUSE. Para GitHub permanente, esta misma URL debe estar en <code>APPS_SCRIPT_URL</code> en el código del archivo.";
 }
+function scheduleFlush(delay){
+  // Agrupa los cambios seguidos en un solo envío: cada cambio nuevo
+  // reinicia esta breve espera (400ms) y al final sube un único
+  // snapshot con todo junto, en vez de un guardado por pulsación.
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(function(){ flushQueue(); }, delay == null ? 400 : delay);
+}
 function queueSave(){
   if(isApplyingRemote) return;
   if(!syncRuntimeUrl){ setSyncUI("off"); return; }
@@ -974,25 +1083,17 @@ function queueSave(){
   // pisaba el dato local, así que un registro creado justo al abrir la app
   // nunca llegaba a la Sheet. applyRemote protege la cola y al terminar el
   // arranque se sube lo pendiente.
-  queuedSnapshot = snapshotState();
+  queuedDirty = true;
   queuedCount++;
-  setSyncUI(queuedCount ? "queue" : "ok", "Cambio guardado localmente. Subiendo a tu Google Sheet…");
-  clearTimeout(debounceTimer);
-  // TIEMPO REAL, sin latencia: cada cambio (producto, categoría, unidad,
-  // precio, cantidad…) sube a la Sheet en este mismo momento. No hay
-  // debounce ni espera a la revisión periódica: flushQueue() arranca ya
-  // y, al confirmar la Sheet, la app se autorefresca releyéndola.
-  flushQueue();
+  setSyncUI("queue", "Cambio aplicado en la app. Guardando en tu Google Sheet en segundo plano…");
+  if(syncBooted) scheduleFlush(400);
 }
-// Pulsación confirmada por el usuario: guardar AHORA en la Sheet y, en
-// cuanto la Sheet confirme, autorefrescar la app releyendo la Sheet.
-// Lo usan Agregar (Lista), Al carrito (Mercado) y Cerrar compra (Historial):
-// ninguna de esas acciones espera al debounce ni a la revisión periódica.
+// Pulsación del usuario (Agregar, Al carrito, Cerrar compra): el cambio ya
+// se ve en pantalla y el envío a la Sheet queda agrupado en segundo plano;
+// ninguna acción espera a la confirmación lenta de Apps Script.
 function commitAndRefresh(){
-  if(!syncRuntimeUrl || !queuedSnapshot) return;
-  clearTimeout(debounceTimer);
-  if(!syncBooted) return; // arranque cargando: la cola queda capturada y se sube al terminar de cargar
-  flushQueue();
+  if(!syncRuntimeUrl || !queuedDirty || !syncBooted) return;
+  scheduleFlush(400);
 }
 function retryDelay(){ var d=[2000,5000,10000,20000,40000,60000]; return d[Math.min(retryAttempt, d.length-1)]; }
 function scheduleRetry(kind){
@@ -1003,12 +1104,17 @@ function scheduleRetry(kind){
 }
 var lastSyncError = "";
 function flushQueue(){
-  if(isFlushing || !queuedSnapshot || !syncRuntimeUrl) return Promise.resolve(false);
-  if(!syncBooted) return Promise.resolve(false); // durante la carga inicial no se sube: el arranque llama a flushQueue() al terminar de cargar
+  if(isFlushing || !queuedDirty || !syncRuntimeUrl) return Promise.resolve(false);
+  if(!syncBooted) return Promise.resolve(false); // durante la carga inicial no se sube: el arranque lo sube al terminar de cargar
+  // Nunca dos peticiones a Apps Script a la vez: si hay una lectura en
+  // curso, el guardado espera a que termine (sin apilar ejecuciones,
+  // que es lo que más latencia añadía).
+  if(isLoadingRemote){ scheduleFlush(300); return Promise.resolve(false); }
   if(navigator.onLine===false){ scheduleRetry("save"); return Promise.resolve(false); }
   isFlushing = true;
   setSyncUI("busy", "Guardando en tu Google Sheet…");
-  var snap = queuedSnapshot;
+  var snap = snapshotState();
+  queuedDirty = false;
   return fetchWithTimeout(syncRuntimeUrl, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({action:"saveState", state:snap}), cache:"no-store" }, 60000)
     .then(function(r){ return r.text().then(function(txt){ return {status:r.status, txt:txt}; }); })
     .then(function(res){
@@ -1029,22 +1135,20 @@ function flushQueue(){
       if(data.ok !== true) throw new Error(data.error || "Apps Script no confirmó el guardado");
       isFlushing = false; retryAttempt = 0; lastSyncError = "";
       lastSyncAt = new Date(); lastRemoteUpdatedAt = data.updatedAt || snap.updatedAt;
-      if(queuedSnapshot === snap){ queuedSnapshot = null; queuedCount = 0; }
-      setSyncUI("ok", "Guardado confirmado por tu Sheet · " + lastSyncAt.toLocaleTimeString("es") + ". Actualizando la app desde la Sheet…");
+      if(!queuedDirty) queuedCount = 0;
+      setSyncUI("ok", "Guardado confirmado por tu Sheet · " + lastSyncAt.toLocaleTimeString("es") + ".");
       var help = document.getElementById("connHelp");
       if(help) help.innerHTML = "Conectado y guardando en tiempo real. Último guardado confirmado por la Sheet: " + lastSyncAt.toLocaleTimeString("es") + ".";
-      // Si entraron cambios nuevos mientras subía, súbelos ahora y solo
-      // autorefresca cuando la cola quede vacía (si no, el refresco pisaría
-      // el cambio más reciente que aún no ha subido).
-      if(queuedSnapshot){ flushQueue(); return true; }
-      // AUTOREFRESCO por pulsación: la Sheet ya confirmó el guardado, así
-      // que la app se relee desde la Sheet y se vuelve a pintar con lo que
-      // hay guardado de verdad (Lista, Carrito e Historial incluidos).
-      autoRefreshFromSheet();
+      // Si entraron cambios nuevos mientras subía, súbelos agrupados.
+      // NO se relee la Sheet tras cada guardado: esa relectura completa
+      // era la mitad de la latencia y el estado local ya es el guardado;
+      // la revisión cada 20s reconcilia cambios de otros dispositivos.
+      if(queuedDirty) scheduleFlush(250);
       return true;
     })
     .catch(function(err){
       isFlushing = false;
+      queuedDirty = true; // no confirmado: sigue en cola y se reintenta con el estado más reciente
       lastSyncError = (err && err.message) ? err.message : "Error de red";
       var help = document.getElementById("connHelp");
       if(help) help.innerHTML = "⚠ El último guardado <strong>no</strong> fue confirmado por la Sheet: " + esc(lastSyncError) + " Tus cambios siguen en cola y la app reintenta sola; no cierres esta pestaña.";
@@ -1056,11 +1160,8 @@ function flushQueue(){
 function applyRemote(data, force){
   if(!data) return;
   // Si hay cambios locales sin subir, no pisarlos: primero subir lo local
-  if(queuedSnapshot){ flushQueue(); return; }
-  // Sin force, una revisión periódica con el mismo updatedAt no repinta.
-  // Con force (autorefresco tras un guardado confirmado) se repinta siempre
-  // con lo que la Sheet devuelve, aunque el updatedAt coincida: es la
-  // prueba visible de que Lista/Carrito/Historial vienen de la Sheet.
+  if(queuedDirty){ scheduleFlush(250); return; }
+  // Una revisión periódica con el mismo updatedAt no repinta nada.
   if(!force && data.updatedAt && data.updatedAt === lastRemoteUpdatedAt) return;
   isApplyingRemote = true;
   if(Array.isArray(data.pending)) pending = data.pending;
@@ -1073,35 +1174,17 @@ function applyRemote(data, force){
   renderAll();
   isApplyingRemote = false;
   if(typeof settingsOverlay !== "undefined" && settingsOverlay && !settingsOverlay.hidden && typeof renderSettings === "function") renderSettings();
-  setSyncUI("ok", "Datos cargados desde tu Sheet · " + lastSyncAt.toLocaleTimeString("es") + ". Sincronización en tiempo real activa (revisión cada 5s).");
-}
-// Autorefresco tras cada guardado confirmado: relee el estado completo
-// desde la Sheet (sin caché) y vuelve a pintar Lista, Mercado/Carrito e
-// Historial con esos datos. No genera un nuevo guardado (applyRemote
-// activa isApplyingRemote) y no corre si aún hay cambios en cola.
-function autoRefreshFromSheet(){
-  if(isAutoRefreshing || !syncRuntimeUrl || queuedSnapshot) return Promise.resolve(false);
-  isAutoRefreshing = true;
-  var sep = syncRuntimeUrl.indexOf("?") === -1 ? "?" : "&";
-  return fetchWithTimeout(syncRuntimeUrl + sep + "action=getState&t=" + Date.now(), { method:"GET", cache:"no-store" }, 60000)
-    .then(function(r){ return r.text(); })
-    .then(function(txt){
-      var data = null;
-      try{ data = JSON.parse(txt); }catch(e){}
-      if(!data || typeof data !== "object" || data.ok === false){ isAutoRefreshing = false; return false; }
-      isAutoRefreshing = false;
-      applyRemote(data, true);
-      return true;
-    })
-    .catch(function(){ isAutoRefreshing = false; return false; });
+  setSyncUI("ok", "Datos cargados desde tu Sheet · " + lastSyncAt.toLocaleTimeString("es") + ". Sincronización en tiempo real activa (revisión cada 20s).");
 }
 var isLoadingRemote = false;
 function loadFromSheet(opts){
   opts = opts || {};
-  // La revisión cada 5s no debe apilar lecturas: si una lectura tarda ~16s,
-  // sin este freno habría 3-4 peticiones a la vez saturando Apps Script y
-  // haciendo aún más lento el guardado que espera la ventana de progreso.
-  if(opts.silent && (isLoadingRemote || isAutoRefreshing || isFlushing)) return Promise.resolve(false);
+  // La revisión periódica no debe apilar lecturas: si una lectura tarda ~16s,
+  // sin este freno habría varias peticiones a la vez saturando Apps Script y
+  // haciendo aún más lento cada guardado.
+  // Una sola petición a la vez, también en lecturas manuales: apilar
+  // ejecuciones en Apps Script es lo que disparaba la latencia.
+  if(isLoadingRemote || isFlushing) return Promise.resolve(false);
   if(!syncRuntimeUrl){ setSyncUI("off"); syncBooted = true; return Promise.resolve(false); }
   if(navigator.onLine===false){ if(!opts.silent) toast("Sin internet: sigo con los datos de esta sesión y reintento solo"); syncBooted = true; scheduleRetry("load"); return Promise.resolve(false); }
   setSyncUI("busy", "Cargando datos desde tu Google Sheet…");
@@ -1129,7 +1212,7 @@ function loadFromSheet(opts){
       if(localHadData && remoteEmpty){
         pending = localSnap.pending; cart = localSnap.cart; purchases = localSnap.purchases;
         categories = localSnap.categories; units = localSnap.units;
-        renderAll(); // renderAll → queueSave → subida inmediata a la Sheet
+        renderAll(); // renderAll → queueSave → guardado agrupado en segundo plano
         toast("Subiendo tus registros locales a la Sheet…");
       }
       return true;
@@ -1148,7 +1231,7 @@ function loadFromSheet(opts){
 // es anterior y no conoce "setup", getState también ejecuta ensure_ al cargar,
 // así que un fallo aquí no bloquea la conexión normal.
 function ensureRemoteSchema(){
-  if(!syncRuntimeUrl) return Promise.resolve(false);
+  if(!syncRuntimeUrl || isLoadingRemote || isFlushing) return Promise.resolve(false);
   var sep = syncRuntimeUrl.indexOf("?")===-1 ? "?" : "&";
   return fetchWithTimeout(syncRuntimeUrl + sep + "action=setup&t=" + Date.now(), { method:"GET", cache:"no-store" }, 60000)
     .then(function(r){ return r.text(); })
@@ -1158,25 +1241,31 @@ function ensureRemoteSchema(){
 function startPolling(){
   if(pollTimer) clearInterval(pollTimer);
   pollTimer = setInterval(function(){
-    if(!syncRuntimeUrl || queuedSnapshot || document.hidden) return;
+    // Cada lectura a Apps Script puede tardar varios segundos: revisar
+    // cada 5s mantenía el script ocupado casi siempre y frenaba el
+    // guardado que el usuario acababa de hacer. Cada 20s basta para
+    // reflejar cambios de otro dispositivo sin competir con los guardados.
+    if(!syncRuntimeUrl || queuedDirty || document.hidden) return;
+    if(isFlushing || isLoadingRemote) return;
+    if(typeof operationInProgress !== "undefined" && operationInProgress) return;
     loadFromSheet({silent:true});
-  }, 5000); // revisión frecuente para reflejar casi al instante cambios hechos en otro dispositivo
+  }, 20000);
 }
-window.addEventListener("online", function(){ setSyncUI("busy","Volvió internet: reconectando con tu Sheet…"); retryAttempt=0; if(queuedSnapshot) flushQueue(); else loadFromSheet({silent:true}); });
+window.addEventListener("online", function(){ setSyncUI("busy","Volvió internet: reconectando con tu Sheet…"); retryAttempt=0; if(queuedDirty){ clearTimeout(debounceTimer); flushQueue(); } else loadFromSheet({silent:true}); });
 window.addEventListener("offline", function(){ setSyncUI("err","Sin internet. Sigues trabajando en local: todo queda en cola y se subirá al reconectar."); });
 document.addEventListener("visibilitychange", function(){
   if(document.hidden){
     syncMarketDraftsToPending();
     // Al ocultar/cerrar la pestaña: subir YA lo que esté en cola, sin esperar
     // al debounce ni al reintento, para que ningún registro quede sin guardar.
-    if(queuedSnapshot && syncRuntimeUrl){ clearTimeout(debounceTimer); flushQueue(); }
-  } else if(syncRuntimeUrl && !queuedSnapshot){ loadFromSheet({silent:true}); }
+    if(queuedDirty && syncRuntimeUrl){ clearTimeout(debounceTimer); flushQueue(); }
+  } else if(syncRuntimeUrl && !queuedDirty){ loadFromSheet({silent:true}); }
 });
 window.addEventListener("pagehide", function(){
   syncMarketDraftsToPending();
   // Última oportunidad al cerrar: envío con keepalive del snapshot pendiente.
-  if(queuedSnapshot && syncRuntimeUrl){
-    try{ fetch(syncRuntimeUrl, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({action:"saveState", state:queuedSnapshot}), keepalive:true }); }catch(e){}
+  if(queuedDirty && syncRuntimeUrl){
+    try{ fetch(syncRuntimeUrl, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({action:"saveState", state:snapshotState()}), keepalive:true }); }catch(e){}
   }
 });
 
@@ -1193,7 +1282,7 @@ function syncMarketDraftsToPending(){
     var q = parseFloat(String(d.qty == null ? "" : d.qty).replace(",", "."));
     if(!isNaN(q) && q > 0 && q !== p.qty){ p.qty = q; changed = true; }
   });
-  if(changed) queueSave(); // subida inmediata a la Sheet
+  if(changed) queueSave(); // guardado agrupado en segundo plano
   return changed;
 }
 
@@ -1259,7 +1348,7 @@ function addPending(name, qty, unit, cat){
   var it = {id:uid(), name:name, qty:qty, unit:unit||defaultUnit(), cat:cat||defaultCat()};
   pending.push(it);
   renderAll();
-  // Cada «Agregar» guarda al instante en la Sheet y autorefresca desde ella
+  // Cada «Agregar» se aplica al instante y se guarda en la Sheet en segundo plano
   commitAndRefresh();
   return it;
 }
@@ -1315,7 +1404,7 @@ function changeQty(id, delta){
       break;
     }
   }
-  renderAll(); // cantidad guardada en la Sheet al instante y autorefresco al confirmar
+  renderAll(); // cantidad aplicada al instante y guardada en la Sheet en segundo plano
 }
 
 // ---------- Mercado: precio -> carrito ----------
@@ -1383,7 +1472,7 @@ function renderMarket(){
         pending = pending.filter(function(x){ return x.id !== p.id; });
         renderAll();
         // Cada «Al carrito» guarda al instante en la Sheet (pestañas Lista y
-        // Carrito, con su precio en euros) y autorefresca desde ella; los
+        // Carrito, con su precio en euros) en segundo plano; los
         // precios escritos en los demás productos se conservan en marketDraft.
         commitAndRefresh();
       }, { toast: "“" + p.name + "” al carrito · " + money(price*qty) });
@@ -1458,7 +1547,7 @@ document.getElementById("checkoutBtn").addEventListener("click", function(){
     renderAll();
     // Lo que pasa al Historial también se guarda al instante en la Sheet
     // (pestañas Historial y Detalle, y el Carrito ya vacío) y la app se
-    // autorefresca desde la Sheet tras la confirmación.
+    // en segundo plano, sin bloquear la app.
     commitAndRefresh();
     switchTab("historial");
   }, { toast: "✓ Compra cerrada y guardada en el historial · " + money(entry.total) });
@@ -1714,7 +1803,7 @@ function addUnit(){
 document.getElementById("addUnitForm").addEventListener("submit", function(e){ e.preventDefault(); addUnit(); });
 document.getElementById("addUnitBtn").addEventListener("click", function(e){ e.preventDefault(); addUnit(); });
 
-// ---------- Ventana flotante de edición + Guardado con progreso ----------
+// ---------- Ventana flotante de edición + guardar/borrar ----------
 var editOverlay = document.getElementById("editOverlay");
 var editingProductId = null;
 var editingCatOriginal = null;
@@ -1797,51 +1886,26 @@ document.getElementById("euCancel").addEventListener("click", closeEditModal);
 editOverlay.addEventListener("click", function(e){ if(e.target === editOverlay) closeEditModal(); });
 
 // ============================================================
-// Ventana flotante de progreso (guardar / borrar) + advertencia
-// - Al agregar un registro nuevo: «Guardando…» con barra rápida
-//   0% → 100% y, al confirmar la Sheet, «Guardado con Éxito»
-//   con icono de checklist.
-// - Al borrar: primero una advertencia; solo si se autoriza,
-//   «Borrando este registro…» 0% → 100% y «Borrado con Éxito»
-//   con icono de checklist.
-// La barra llega al 100% en cuanto la Sheet confirma el guardado
-// (la cola queda vacía). El autorefresco releyendo la Sheet sigue
-// en segundo plano y repinta la app al llegar: NO se espera a esa
-// lectura, porque Apps Script puede tardar ~16s en responderla y
-// antes la ventana se quedaba congelada en el 92% hasta agotar su
-// límite de 15s aunque el guardado ya estaba confirmado. Si no
-// hay conexión, el cambio queda en cola y la ventana lo dice en
-// vez de fingir el éxito.
+// Guardar / borrar con ventana RÁPIDA 0% → 100% que se cierra sola.
+// El cambio se aplica al instante en la app y la ventana llega al
+// 100% en menos de un segundo y se cierra, SIN esperar la
+// confirmación lenta de la Sheet (antes esperaba y se quedaba en
+// 92%/99% con el aviso de tardanza). El guardado en la Sheet sigue
+// en segundo plano, agrupado, con cola y reintentos si falla.
+// Al borrar sigue saliendo primero la advertencia.
 // ============================================================
 var operationInProgress = false;
 var pendingConfirm = null;
 
 function renderAllLocal(){
-  // Repinta toda la app sin encolar otro guardado (autorefresco visual).
+  // Repinta toda la app sin encolar otro guardado.
   var prev = isApplyingRemote;
   isApplyingRemote = true;
   renderAll();
   isApplyingRemote = prev;
   if(!settingsOverlay.hidden) renderSettings();
 }
-function waitForSync(timeoutMs){
-  return new Promise(function(resolve){
-    if(!syncRuntimeUrl){ resolve(true); return; } // modo local: ya quedó aplicado
-    var started = Date.now();
-    (function check(){
-      // Confirmado = la Sheet aceptó el guardado y la cola quedó vacía.
-      // No se espera al autorefresco (isAutoRefreshing): esa relectura
-      // puede tardar más que todo el guardado y congelaba la ventana.
-      if(!queuedSnapshot && !isFlushing){ resolve(true); return; }
-      if(Date.now() - started >= timeoutMs){ resolve(false); return; }
-      setTimeout(check, 60);
-    })();
-  });
-}
-function performOperation(kind, action, opts){
-  opts = opts || {};
-  if(operationInProgress) return;
-  operationInProgress = true;
+function showQuickProgress(kind, done){
   var overlay = document.getElementById("saveOverlay");
   var fill = document.getElementById("saveProgressFill");
   var pctEl = document.getElementById("saveProgressPct");
@@ -1850,101 +1914,84 @@ function performOperation(kind, action, opts){
   var successText = document.getElementById("saveSuccessText");
   var title = document.getElementById("saveTitle");
   var sub = document.getElementById("saveSub");
-  var countdownEl = document.getElementById("saveCountdown");
-  var closeBtn = document.getElementById("saveCloseBtn");
+  var note = document.getElementById("saveCountdown");
   var isDelete = kind === "delete";
+  var reduced = false;
+  try{ reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
   overlay.hidden = false;
   success.classList.remove("show");
-  closeBtn.classList.remove("show");
   fill.className = "progress-fill" + (isDelete ? " danger" : "");
   title.textContent = isDelete ? "Borrando este registro…" : "Guardando…";
-  sub.textContent = !syncRuntimeUrl
-    ? "Aplicando el cambio…"
-    : isDelete
-      ? "Borrando el registro de tu Google Sheet en tiempo real…"
-      : "Guardando en tu Google Sheet en tiempo real…";
-  var pct = 0;
-  function paint(){
+  sub.textContent = isDelete
+    ? "Quitando el registro de tu lista…"
+    : "Guardando en tu lista…";
+  var duration = reduced ? 0 : 700;
+  var started = Date.now();
+  function paint(pct){
     fill.style.width = pct + "%";
-    // Hasta que la Sheet confirme no se muestra el 100%: el texto va
-    // por debajo (floor) y solo el éxito pone pct = 100.
     pctEl.textContent = Math.floor(pct) + "%";
     bar.setAttribute("aria-valuenow", String(Math.floor(pct)));
   }
-  paint();
-  // Barra rápida: sube deprisa hasta el 92% y después sigue avanzando
-  // despacio hacia el 99% mientras la Sheet confirma, para que nunca
-  // parezca congelada aunque Apps Script tarde. El 100% llega solo
-  // con la confirmación real del guardado.
-  var tickStarted = Date.now(), slowNoteShown = false;
+  paint(0);
   var tick = setInterval(function(){
-    if(pct < 70) pct = Math.min(70, pct + 6);
-    else if(pct < 92) pct = Math.min(92, pct + 2);
-    else pct = Math.min(99, pct + Math.max(0.03, (99.5 - pct) * 0.01));
-    paint();
-    if(!slowNoteShown && syncRuntimeUrl && Date.now() - tickStarted > 10000){
-      slowNoteShown = true;
-      sub.textContent = "Tu Google Sheet está tardando en confirmar, pero sigue guardando. No cierres esta pestaña…";
+    var pct = duration === 0 ? 100 : Math.min(100, (Date.now() - started) / duration * 100);
+    paint(pct);
+    if(pct >= 100){
+      clearInterval(tick);
+      title.textContent = isDelete ? "Borrado con Éxito" : "Guardado con Éxito";
+      sub.textContent = "";
+      successText.textContent = title.textContent;
+      note.textContent = !syncRuntimeUrl
+        ? "La app se ha actualizado automáticamente."
+        : isDelete
+          ? "Ya se quitó de tu lista. Tu Google Sheet lo confirma en segundo plano."
+          : "Ya está en tu lista. Tu Google Sheet lo confirma en segundo plano.";
+      success.classList.add("show");
+      setTimeout(function(){
+        overlay.hidden = true;
+        done();
+      }, reduced ? 150 : 400);
     }
-  }, 30);
+  }, 16);
+}
+function performOperation(kind, action, opts){
+  opts = opts || {};
+  if(operationInProgress) return;
+  operationInProgress = true;
   function runAction(){
     var actionError = null;
     try{ action(); }catch(e){ actionError = e; }
-    // Límite amplio: un guardado en frío de Apps Script puede pasar de
-    // 15s; con el límite antiguo la ventana moría en el 92% («en cola»)
-    // aunque la Sheet confirmara segundos después. 90s cubre también
-    // un reintento automático si la primera petición se corta.
-    return waitForSync(90000).then(function(confirmed){
-      return { confirmed: confirmed, actionError: actionError };
-    });
-  }
-  var bootWait = (syncRuntimeUrl && !syncBooted)
-    ? new Promise(function(resolve){
-        var started = Date.now();
-        (function check(){
-          if(syncBooted || Date.now() - started >= 60000){ resolve(); return; }
-          setTimeout(check, 60);
-        })();
-      })
-    : Promise.resolve();
-  bootWait.then(runAction).then(function(result){
-    var confirmed = result.confirmed, actionError = result.actionError;
-    clearInterval(tick);
-    if(actionError) confirmed = false;
-    if(!confirmed){
-      // Sin confirmación de la Sheet: no se finge el éxito. El cambio
-      // sigue en cola y se subirá solo al reconectar.
-      title.textContent = isDelete ? "Borrado en cola" : "Guardado en cola";
-      sub.textContent = "La Sheet todavía no lo ha confirmado (puede faltar conexión). El cambio quedó en cola y se subirá automáticamente en cuanto vuelva la conexión; no cierres esta pestaña.";
-      closeBtn.classList.add("show");
-      closeBtn.onclick = function(){
-        overlay.hidden = true;
-        operationInProgress = false;
-        renderAllLocal();
-        if(opts.after) opts.after(false);
-      };
+    if(actionError){
+      operationInProgress = false;
+      toast("⚠ No se pudo aplicar el cambio. Inténtalo de nuevo.");
+      if(opts.after) opts.after(false);
       return;
     }
-    pct = 100; paint();
-    title.textContent = isDelete ? "Borrado con Éxito" : "Guardado con Éxito";
-    sub.textContent = "";
-    successText.textContent = isDelete ? "Borrado con Éxito" : "Guardado con Éxito";
-    countdownEl.textContent = syncRuntimeUrl
-      ? "Confirmado por tu Google Sheet. La app se actualiza automáticamente."
-      : "La app se ha actualizado automáticamente.";
-    success.classList.add("show");
-    setTimeout(function(){
-      overlay.hidden = true;
+    // El cambio ya se ve en la app y quedó en la cola de guardado
+    // agrupado en segundo plano; la ventana solo confirma en pantalla.
+    renderAllLocal();
+    showQuickProgress(kind, function(){
       operationInProgress = false;
-      // Autorefresco completo de la app con lo ya guardado en la Sheet.
-      renderAllLocal();
       if(opts.toast) toast(opts.toast);
       if(opts.after) opts.after(true);
-    }, 1250);
-  });
+    });
+  }
+  if(syncRuntimeUrl && !syncBooted){
+    // Aún cargando la Sheet al abrir: esperar a que termine esa carga
+    // antes de aplicar el cambio, para no pisar los datos guardados
+    // con un estado local todavía vacío.
+    toast("Cargando tu lista desde Google Sheets…");
+    var started = Date.now();
+    (function check(){
+      if(syncBooted || Date.now() - started >= 60000){ runAction(); return; }
+      setTimeout(check, 60);
+    })();
+  } else {
+    runAction();
+  }
 }
 // Advertencia previa a cualquier borrado: solo si se autoriza se
-// ejecuta el borrado con su ventana de progreso.
+// ejecuta el borrado con su ventana rápida (ver arriba).
 function confirmDelete(message, action, opts){
   if(operationInProgress) return;
   pendingConfirm = { action: action, opts: opts || {} };
@@ -1980,7 +2027,7 @@ function saveEditProduct(){
   performOperation("save", function(){
     p.name = newName; p.qty = newQty; p.unit = newUnit; p.cat = newCat;
     if(marketDraft[p.id]) marketDraft[p.id].qty = newQty;
-    // Subida a la Sheet en este mismo momento y autorefresco al confirmar.
+    // Subida a la Sheet en segundo plano, agrupada con otros cambios.
     renderAll(); renderSettings();
   }, { toast: "“" + newName + "” guardado", after: function(){
     editOverlay.hidden = true;
@@ -2056,16 +2103,16 @@ function bindSyncUI(){
   var setup = document.getElementById("syncSetupBtn");
   if(setup) setup.addEventListener("click", function(){ openSettings(); switchSTab("sheets"); });
   var now = document.getElementById("syncNowBtn");
-  if(now) now.addEventListener("click", function(){ retryAttempt=0; if(queuedSnapshot) flushQueue(); else loadFromSheet(); });
+  if(now) now.addEventListener("click", function(){ retryAttempt=0; if(queuedDirty){ clearTimeout(debounceTimer); flushQueue(); } else loadFromSheet(); });
   function readUrl(){ var v = (document.getElementById("scriptUrlInput").value||"").trim(); if(!v){ toast("Pega primero la URL /exec de Apps Script"); return ""; } if(v.indexOf("script.google.com")===-1 || v.indexOf("/exec")===-1){ toast("Esa URL no parece de Apps Script: debe contener script.google.com y terminar en /exec"); return ""; } return v; }
   var conn = document.getElementById("connectBtn");
-  if(conn) conn.addEventListener("click", function(){ var v=readUrl(); if(!v) return; syncRuntimeUrl=v; syncBooted=true; retryAttempt=0; toast("Probando conexión con tu Sheet…"); ensureRemoteSchema().then(function(){ return loadFromSheet({seedLocal:true}); }).then(function(ok){ if(ok){ queueSave(); flushQueue(); } }); startPolling(); });
+  if(conn) conn.addEventListener("click", function(){ var v=readUrl(); if(!v) return; syncRuntimeUrl=v; syncBooted=true; retryAttempt=0; toast("Probando conexión con tu Sheet…"); ensureRemoteSchema().then(function(){ return loadFromSheet({seedLocal:true}); }); startPolling(); });
   var test = document.getElementById("testConnBtn");
   if(test) test.addEventListener("click", function(){ var v=readUrl(); if(!v) return; syncRuntimeUrl=v; loadFromSheet(); });
   var force = document.getElementById("forceSyncBtn");
-  if(force) force.addEventListener("click", function(){ retryAttempt=0; if(queuedSnapshot) flushQueue(); else { queueSave(); flushQueue(); } toast("Sincronizando con Google Sheets…"); });
+  if(force) force.addEventListener("click", function(){ retryAttempt=0; clearTimeout(debounceTimer); if(queuedDirty) flushQueue(); else { queueSave(); clearTimeout(debounceTimer); flushQueue(); } toast("Sincronizando con Google Sheets…"); });
   var disc = document.getElementById("disconnectBtn");
-  if(disc) disc.addEventListener("click", function(){ syncRuntimeUrl=""; hasEverConnected=false; queuedSnapshot=null; queuedCount=0; if(inp) inp.value=""; setSyncUI("off","Desconectado solo en esta sesión. En GitHub, la conexión permanente es la URL guardada en APPS_SCRIPT_URL en el código."); toast("Desconectado en esta sesión (modo local)"); });
+  if(disc) disc.addEventListener("click", function(){ syncRuntimeUrl=""; hasEverConnected=false; queuedDirty=false; queuedCount=0; clearTimeout(debounceTimer); if(inp) inp.value=""; setSyncUI("off","Desconectado solo en esta sesión. En GitHub, la conexión permanente es la URL guardada en APPS_SCRIPT_URL en el código."); toast("Desconectado en esta sesión (modo local)"); });
   var copyBtn = document.getElementById("copyCodeBtn");
   if(copyBtn) copyBtn.addEventListener("click", function(){
     var ta = document.getElementById("appsScriptCode"); var txt = ta.value;
@@ -2093,9 +2140,14 @@ bindSyncUI();
 isApplyingRemote = true;
 renderAll();
 isApplyingRemote = false;
-queuedSnapshot = null; queuedCount = 0;
+queuedDirty = false; queuedCount = 0;
 // Arranque: cargar desde la Sheet (si hay URL permanente o de sesión) y vigilar en tiempo real
-if(syncRuntimeUrl){ ensureRemoteSchema().then(function(){ return loadFromSheet({silent:true}); }).then(function(){ syncBooted=true; if(queuedSnapshot) commitAndRefresh(); }); startPolling(); }
+if(syncRuntimeUrl){
+  // Una sola llamada al arrancar: getState ya crea/repara las pestañas
+  // (ensure_ en el script). Antes se pedía setup y luego getState, dos
+  // ejecuciones lentas seguidas que retrasaban el primer guardado.
+  loadFromSheet({silent:true}).then(function(){ syncBooted=true; startPolling(); if(queuedDirty) commitAndRefresh(); });
+}
 else { syncBooted = true; setSyncUI("off"); }
 </script>
 </body>
