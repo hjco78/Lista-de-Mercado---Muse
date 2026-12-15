@@ -330,7 +330,7 @@
   <section class="panel active" id="panel-lista">
     <div class="card"><div class="card-body">
       <h2>Agregar producto</h2>
-      <p class="sub">Escribe lo que necesitas comprar. La cantidad y la categoría te ayudan a organizarte, pero solo el nombre es obligatorio.</p>
+      <p class="sub">Escribe lo que necesitas comprar. La cantidad y la categoría te ayudan a organizarte, pero solo el nombre es obligatorio. Cada vez que pulses <strong>Agregar</strong>, el producto se guarda al instante en tu Google Sheet y la app se actualiza desde ella.</p>
       <form id="addForm" class="form-grid" novalidate>
         <label class="field wide"><span>Producto *</span><input id="fName" type="text" placeholder="Ej. Leche entera" autocomplete="off"></label>
         <label class="field"><span>Cantidad</span><input id="fQty" type="number" step="any" value="1" inputmode="decimal"></label>
@@ -374,7 +374,7 @@
   <section class="panel" id="panel-mercado">
     <div class="card"><div class="card-body">
       <h2>En el mercado: pon el precio</h2>
-      <p class="sub">Busca el producto en el anaquel, escribe su precio por unidad y pásalo al carrito. Puedes ajustar la cantidad si llevas más o menos de lo planeado.</p>
+      <p class="sub">Busca el producto en el anaquel, escribe su precio por unidad y pásalo al carrito. Puedes ajustar la cantidad si llevas más o menos de lo planeado. Cada vez que pulses <strong>Al carrito</strong>, el cambio se guarda al instante en tu Google Sheet y la app se actualiza desde ella.</p>
       <div style="height:12px"></div>
       <div id="marketEmpty" class="empty"><strong>No hay productos por precio</strong><p>Primero agrega productos en la pestaña Lista y aparecerán aquí para ponerles precio.</p></div>
       <div class="item-list" id="marketList" style="display:flex"></div>
@@ -403,7 +403,7 @@
   <section class="panel" id="panel-historial">
     <div class="card"><div class="card-body">
       <h2>Historial de compras</h2>
-      <p class="sub">Cada compra cerrada queda registrada aquí con su fecha, tienda, productos y total. Toca una compra para ver el detalle.</p>
+      <p class="sub">Cada compra cerrada queda registrada aquí con su fecha, tienda, productos y total, y al cerrar la compra se guarda al instante en tu Google Sheet. Toca una compra para ver el detalle.</p>
       <div style="height:12px"></div>
       <div id="histEmpty" class="empty"><strong>Todavía no hay compras cerradas</strong><p>Arma tu lista, llena el carrito en el mercado y cierra la compra: quedará registrada en este historial.</p></div>
       <div class="item-list" id="histList" style="display:flex"></div>
@@ -471,7 +471,7 @@
 
     <section class="spanel" id="spanel-sheets">
       <h3>Base de datos en Google Sheets — conexión permanente (GitHub + Apps Script)</h3>
-      <p class="sub">Tu Sheet vive en Google Drive y tu app en GitHub. El puente permanente entre ambas es una <strong>Web App de Apps Script</strong> publicada una sola vez. Una vez pegada su URL en el código (paso 5), la app publicada en GitHub quedará enlazada para siempre: al abrir carga desde la Sheet, cada guardado se escribe en la Sheet, reconecta sola si falla internet y ningún cambio se pierde.</p>
+      <p class="sub">Tu Sheet vive en Google Drive y tu app en GitHub. El puente permanente entre ambas es una <strong>Web App de Apps Script</strong> publicada una sola vez. Su URL <strong>ya viene puesta en el código</strong> de este archivo (<code>APPS_SCRIPT_URL</code>), así que la app queda enlazada desde el primer momento: al abrir carga desde la Sheet, cada guardado se escribe en la Sheet en tiempo real, reconecta sola si falla internet y ningún cambio se pierde.</p>
       <p class="sub">Hoja enlazada: <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1HkftTVBhmEyWmPXYBRXvPuELpTXJU1nXogB3gcD1ikE/edit?usp=sharing" target="_blank" rel="noopener">lista mercado MUSE ↗</a> · ID: <code>1HkftTVBhmEyWmPXYBRXvPuELpTXJU1nXogB3gcD1ikE</code>. No se toca la pestaña oculta «Datos (no editar)».</p>
       <p class="sub"><strong>Creación automática, sin crear nada a mano:</strong> en la primera conexión (y en cada sincronización) el Apps Script crea solo las pestañas que falten y repara los encabezados incompletos o desordenados <strong>sin borrar los datos que ya existan</strong>: si la primera fila ya es un encabezado lo corrige en su sitio, y si es un dato, inserta el encabezado encima sin eliminar esa fila. Estructura que crea y mantiene: <strong>Lista</strong> (id, nombre, cantidad, unidad, categoria) · <strong>Carrito</strong> (id, nombre, cantidad, unidad, categoria, precio) · <strong>Historial</strong> (id, fechaISO, tienda, total) · <strong>Detalle</strong> (compraId, nombre, cantidad, unidad, categoria, precio) · <strong>Config</strong> (tipo, valor). No necesitas crear ninguna pestaña ni escribir ningún campo en la Sheet.</p>
 
@@ -482,7 +482,7 @@
         <button class="btn btn-ghost" id="testConnBtn" type="button">Probar</button>
         <button class="btn btn-ghost" id="forceSyncBtn" type="button">Sincronizar ahora</button>
       </div>
-      <p class="sub" id="connHelp">Estado: sin URL todavía. Pégala aquí para probar en esta sesión y, para que quede <strong>permanente en GitHub</strong>, pega la misma URL en <code>APPS_SCRIPT_URL</code> al inicio del &lt;script&gt; de este archivo antes de subirlo (paso 5).</p>
+      <p class="sub" id="connHelp">Estado: URL de Apps Script <strong>ya incrustada en el código</strong> (<code>APPS_SCRIPT_URL</code>), así que la app nace conectada y guarda cada registro en tu Sheet en tiempo real. El campo de arriba solo sirve si un día redespliegas el script y obtienes una URL nueva: pégala ahí para probarla en esta sesión y actualízala también en el código antes de subirlo a GitHub.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
         <span class="badge" id="queueBadge">Cola: 0 pendientes</span>
         <span class="badge" id="lastSyncBadge">Última sincronización: —</span>
@@ -495,9 +495,9 @@
         <li><strong>Borra</strong> el contenido de <code>Code.gs</code>, <strong>pega el código</strong> de abajo completo y pulsa Guardar.</li>
         <li><strong>Implementar → Nueva implementación → Aplicación web</strong>: Ejecutar como <strong>Yo</strong>, Acceso: <strong>Cualquier persona</strong>. Pulsa Implementar y autoriza.</li>
         <li><strong>Copia la URL</strong> que termina en <code>/exec</code> y pégala en el campo de arriba → <strong>Guardar conexión y probar</strong>. En ese primer contacto la app pide al script que cree y repare automáticamente todas las pestañas y campos (acción <code>setup</code>); no tienes que crear ninguna hoja a mano ni volver a Configuración para esto.</li>
-        <li><strong>Para GitHub (permanente):</strong> en este mismo archivo busca <code>var APPS_SCRIPT_URL = ""</code> y pega ahí la misma URL entre comillas antes de subirlo a GitHub. Así la app publicada nace ya enlazada y nunca pierde la conexión. Si un día redespliegas el script, actualiza esa URL en ambos sitios.</li>
+        <li><strong>Para GitHub (permanente):</strong> la URL ya está puesta en este archivo, en <code>var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycb…/exec"</code>, así que basta con subirlo a GitHub tal cual: la app publicada nace ya enlazada y nunca pierde la conexión. Si un día redespliegas el script y cambia la URL, actualízala en ese sitio del código.</li>
       </ol>
-      <p class="sub" style="margin-top:10px"><strong>Cómo no se pierde nada:</strong> cada cambio entra en una <strong>cola de sincronización</strong> en memoria y sube a la Sheet en ~250&nbsp;ms. La app solo da un registro por guardado cuando la propia Sheet <strong>confirma con ok</strong>: si Apps Script devuelve una página HTML o un error (URL /dev en vez de /exec, despliegue sin acceso «Cualquier persona» o versión vieja desplegada), el cambio <strong>no</strong> se descarta: queda en cola, la app avisa y reintenta sola con esperas crecientes (2s, 5s, 10s, 20s, 40s, 60s), se reconecta al volver la conexión (<em>online</em>), sube lo pendiente al ocultar o cerrar la pestaña, y cada 20 segundos comprueba si hay datos nuevos en la Sheet sin usar respuestas en caché. Al conectar, los registros que ya tuvieras en local se suben a la Sheet en vez de pisarse. No cierres la pestaña mientras el indicador diga que hay cambios en cola.</p>
+      <p class="sub" style="margin-top:10px"><strong>Cómo no se pierde nada:</strong> cada pulsación —<strong>Agregar</strong> en la Lista, <strong>Al carrito</strong> en el Mercado y <strong>Cerrar compra</strong> hacia el Historial— guarda <strong>al instante</strong> en la Sheet: el cambio entra en la cola de sincronización y sube sin esperar a la revisión periódica, y en cuanto la Sheet <strong>confirma con ok</strong>, la app se <strong>autorefresca releyendo la Sheet</strong> y vuelve a pintar Lista, Carrito e Historial con lo guardado. Si Apps Script devuelve una página HTML o un error (URL /dev en vez de /exec, despliegue sin acceso «Cualquier persona» o versión vieja desplegada), el cambio <strong>no</strong> se descarta: queda en cola, la app avisa y reintenta sola con esperas crecientes (2s, 5s, 10s, 20s, 40s, 60s), se reconecta al volver la conexión (<em>online</em>), sube lo pendiente al ocultar o cerrar la pestaña, y cada 20 segundos comprueba si hay datos nuevos en la Sheet sin usar respuestas en caché. Al conectar, los registros que ya tuvieras en local se suben a la Sheet en vez de pisarse. No cierres la pestaña mientras el indicador diga que hay cambios en cola.</p>
       <p class="sub" style="margin-top:10px"><strong>⚠ Si ya habías desplegado el script antes:</strong> guardar el código nuevo en Apps Script <strong>no</strong> actualiza lo que está en vivo. La URL /exec sigue ejecutando la versión de la implementación existente hasta que creas una <strong>nueva implementación</strong> (Implementar → Nueva implementación → Aplicación web, acceso «Cualquier persona») o editas la implementación y eliges la versión nueva. Si la Sheet no recibe registros, este es el motivo más frecuente: vuelve a implementar con el Code.gs actual y pega aquí la URL /exec resultante.</p>
 
       <label class="field" style="margin-top:12px"><span>Código de Apps Script — Code.gs (copiar completo)</span></label>
@@ -566,7 +566,7 @@ function doPost(e){ try{ var b=JSON.parse((e.postData &amp;&amp; e.postData.cont
         <button class="btn btn-ghost btn-sm" id="downloadCodeBtn" type="button">⬇ Descargar Code.gs</button>
         <button class="btn btn-ghost btn-sm" id="downloadGithubBtn" type="button">⬇ Descargar esta app (index.html)</button>
       </div>
-      <p class="sub" style="margin-top:8px">«Descargar esta app» genera el archivo tal como está en esta página. Para la versión permanente, edita primero <code>APPS_SCRIPT_URL</code> en el archivo descargado con tu URL /exec y súbelo a GitHub como <code>index.html</code>.</p>
+      <p class="sub" style="margin-top:8px">«Descargar esta app» genera el archivo tal como está en esta página, ya con tu URL /exec dentro de <code>APPS_SCRIPT_URL</code>: súbelo a GitHub como <code>index.html</code> y nace conectado a tu Sheet.</p>
     </section>
   </div>
 </div>
@@ -642,10 +642,11 @@ function doPost(e){ try{ var b=JSON.parse((e.postData &amp;&amp; e.postData.cont
 <script>
 // ============================================================
 // CONEXIÓN PERMANENTE CON GOOGLE SHEETS (GitHub + Apps Script)
-// 1) Instala el script de Configuración → Google Sheets en tu hoja.
-// 2) Pega aquí tu URL /exec entre comillas y sube este archivo a GitHub:
-//    así la app publicada queda enlazada para siempre a tu Sheet.
-var APPS_SCRIPT_URL = "";
+// La URL /exec de Héctor ya está puesta aquí abajo: la app nace
+// conectada a su Sheet y guarda cada registro en tiempo real.
+// Solo hay que cambiarla si se redespliega el Apps Script y
+// Google entrega una URL nueva.
+var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwpHIi5ySLSigZeqZTHuwjdOij156U6eGSONeJWS2vSL09yZMBgrrE4NHk8qs6ytj76/exec";
 var SPREADSHEET_ID = "1HkftTVBhmEyWmPXYBRXvPuELpTXJU1nXogB3gcD1ikE";
 var SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1HkftTVBhmEyWmPXYBRXvPuELpTXJU1nXogB3gcD1ikE/edit?usp=sharing";
 // ============================================================
@@ -748,6 +749,7 @@ var hasEverConnected = !!syncRuntimeUrl; // Si la URL ya viene en APPS_SCRIPT_UR
 var syncBooted = false;          // true tras el primer intento de carga
 var isApplyingRemote = false;    // evita re-guardar lo que acaba de llegar
 var isFlushing = false;
+var isAutoRefreshing = false;    // true mientras se relee la Sheet tras un guardado confirmado
 var queuedSnapshot = null;       // último estado pendiente de subir (cola de 1 snapshot completo, se sobrescribe con el más reciente: nunca se pierde el estado final)
 var queuedCount = 0;             // nº de cambios acumulados sin confirmar
 var retryAttempt = 0;
@@ -778,14 +780,31 @@ function setSyncUI(state, detail){
   if(help && syncRuntimeUrl) help.innerHTML = "Conectado a: <code>" + esc(syncRuntimeUrl.slice(0,64)) + "…</code> · Hoja: lista mercado MUSE. Para GitHub permanente, esta misma URL debe estar en <code>APPS_SCRIPT_URL</code> en el código del archivo.";
 }
 function queueSave(){
-  if(isApplyingRemote || !syncBooted) return;
+  if(isApplyingRemote) return;
   if(!syncRuntimeUrl){ setSyncUI("off"); return; }
+  // Aunque la carga inicial aún no haya terminado, el cambio se captura en la
+  // cola: antes se descartaba en silencio (!syncBooted) y la carga inicial
+  // pisaba el dato local, así que un registro creado justo al abrir la app
+  // nunca llegaba a la Sheet. applyRemote protege la cola y al terminar el
+  // arranque se sube lo pendiente.
   queuedSnapshot = snapshotState();
   queuedCount++;
   setSyncUI(queuedCount ? "queue" : "ok", "Cambio guardado localmente. Subiendo a tu Google Sheet…");
   clearTimeout(debounceTimer);
-  // Subida casi inmediata (250 ms): «tiempo real» no puede esperar de más.
-  debounceTimer = setTimeout(function(){ flushQueue(); }, 250);
+  // Cada pulsación (Agregar, Al carrito, Cerrar compra…) sube casi al
+  // instante: 40 ms solo agrupan pulsaciones sincrónicas de la misma acción
+  // (p. ej. un render doble); ya no se espera a la revisión de 20 s.
+  debounceTimer = setTimeout(function(){ flushQueue(); }, 40);
+}
+// Pulsación confirmada por el usuario: guardar AHORA en la Sheet y, en
+// cuanto la Sheet confirme, autorefrescar la app releyendo la Sheet.
+// Lo usan Agregar (Lista), Al carrito (Mercado) y Cerrar compra (Historial):
+// ninguna de esas acciones espera al debounce ni a la revisión periódica.
+function commitAndRefresh(){
+  if(!syncRuntimeUrl || !queuedSnapshot) return;
+  clearTimeout(debounceTimer);
+  if(!syncBooted) return; // arranque cargando: la cola queda capturada y se sube al terminar de cargar
+  flushQueue();
 }
 function retryDelay(){ var d=[2000,5000,10000,20000,40000,60000]; return d[Math.min(retryAttempt, d.length-1)]; }
 function scheduleRetry(kind){
@@ -796,12 +815,13 @@ function scheduleRetry(kind){
 }
 var lastSyncError = "";
 function flushQueue(){
-  if(isFlushing || !queuedSnapshot || !syncRuntimeUrl) return;
-  if(navigator.onLine===false){ scheduleRetry("save"); return; }
+  if(isFlushing || !queuedSnapshot || !syncRuntimeUrl) return Promise.resolve(false);
+  if(!syncBooted) return Promise.resolve(false); // durante la carga inicial no se sube: el arranque llama a flushQueue() al terminar de cargar
+  if(navigator.onLine===false){ scheduleRetry("save"); return Promise.resolve(false); }
   isFlushing = true;
   setSyncUI("busy", "Guardando en tu Google Sheet…");
   var snap = queuedSnapshot;
-  fetch(syncRuntimeUrl, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({action:"saveState", state:snap}), cache:"no-store" })
+  return fetch(syncRuntimeUrl, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({action:"saveState", state:snap}), cache:"no-store" })
     .then(function(r){ return r.text().then(function(txt){ return {status:r.status, txt:txt}; }); })
     .then(function(res){
       // Confirmación ESTRICTA: solo se da por guardado si Apps Script responde
@@ -822,11 +842,18 @@ function flushQueue(){
       isFlushing = false; retryAttempt = 0; lastSyncError = "";
       lastSyncAt = new Date(); lastRemoteUpdatedAt = data.updatedAt || snap.updatedAt;
       if(queuedSnapshot === snap){ queuedSnapshot = null; queuedCount = 0; }
-      setSyncUI("ok", "Guardado confirmado por tu Sheet · " + lastSyncAt.toLocaleTimeString("es") + ". La app sigue conectada y vigilando cambios.");
+      setSyncUI("ok", "Guardado confirmado por tu Sheet · " + lastSyncAt.toLocaleTimeString("es") + ". Actualizando la app desde la Sheet…");
       var help = document.getElementById("connHelp");
       if(help) help.innerHTML = "Conectado y guardando en tiempo real. Último guardado confirmado por la Sheet: " + lastSyncAt.toLocaleTimeString("es") + ".";
-      // Si entraron cambios nuevos mientras subía, súbelos ahora
-      if(queuedSnapshot) flushQueue();
+      // Si entraron cambios nuevos mientras subía, súbelos ahora y solo
+      // autorefresca cuando la cola quede vacía (si no, el refresco pisaría
+      // el cambio más reciente que aún no ha subido).
+      if(queuedSnapshot){ flushQueue(); return true; }
+      // AUTOREFRESCO por pulsación: la Sheet ya confirmó el guardado, así
+      // que la app se relee desde la Sheet y se vuelve a pintar con lo que
+      // hay guardado de verdad (Lista, Carrito e Historial incluidos).
+      autoRefreshFromSheet();
+      return true;
     })
     .catch(function(err){
       isFlushing = false;
@@ -835,13 +862,18 @@ function flushQueue(){
       if(help) help.innerHTML = "⚠ El último guardado <strong>no</strong> fue confirmado por la Sheet: " + esc(lastSyncError) + " Tus cambios siguen en cola y la app reintenta sola; no cierres esta pestaña.";
       if(retryAttempt === 0) toast("⚠ No se pudo guardar en Google Sheets: tus cambios siguen en cola y se reintentará solo");
       scheduleRetry("save");
+      return false;
     });
 }
-function applyRemote(data){
+function applyRemote(data, force){
   if(!data) return;
   // Si hay cambios locales sin subir, no pisarlos: primero subir lo local
   if(queuedSnapshot){ flushQueue(); return; }
-  if(data.updatedAt && data.updatedAt === lastRemoteUpdatedAt) return;
+  // Sin force, una revisión periódica con el mismo updatedAt no repinta.
+  // Con force (autorefresco tras un guardado confirmado) se repinta siempre
+  // con lo que la Sheet devuelve, aunque el updatedAt coincida: es la
+  // prueba visible de que Lista/Carrito/Historial vienen de la Sheet.
+  if(!force && data.updatedAt && data.updatedAt === lastRemoteUpdatedAt) return;
   isApplyingRemote = true;
   if(Array.isArray(data.pending)) pending = data.pending;
   if(Array.isArray(data.cart)) cart = data.cart;
@@ -853,6 +885,26 @@ function applyRemote(data){
   renderAll();
   isApplyingRemote = false;
   setSyncUI("ok", "Datos cargados desde tu Sheet · " + lastSyncAt.toLocaleTimeString("es") + ". Sincronización en tiempo real activa (revisión cada 20s).");
+}
+// Autorefresco tras cada guardado confirmado: relee el estado completo
+// desde la Sheet (sin caché) y vuelve a pintar Lista, Mercado/Carrito e
+// Historial con esos datos. No genera un nuevo guardado (applyRemote
+// activa isApplyingRemote) y no corre si aún hay cambios en cola.
+function autoRefreshFromSheet(){
+  if(isAutoRefreshing || !syncRuntimeUrl || queuedSnapshot) return Promise.resolve(false);
+  isAutoRefreshing = true;
+  var sep = syncRuntimeUrl.indexOf("?") === -1 ? "?" : "&";
+  return fetch(syncRuntimeUrl + sep + "action=getState&t=" + Date.now(), { method:"GET", cache:"no-store" })
+    .then(function(r){ return r.text(); })
+    .then(function(txt){
+      var data = null;
+      try{ data = JSON.parse(txt); }catch(e){}
+      if(!data || typeof data !== "object" || data.ok === false){ isAutoRefreshing = false; return false; }
+      isAutoRefreshing = false;
+      applyRemote(data, true);
+      return true;
+    })
+    .catch(function(){ isAutoRefreshing = false; return false; });
 }
 function loadFromSheet(opts){
   opts = opts || {};
@@ -976,12 +1028,14 @@ function addPending(name, qty, unit, cat){
   // Si ya está en la lista, suma la cantidad
   for(var i=0;i<pending.length;i++){
     if(pending[i].name.toLowerCase() === name.toLowerCase() && pending[i].unit === unit){
-      pending[i].qty += qty; renderAll(); return pending[i];
+      pending[i].qty += qty; renderAll(); commitAndRefresh(); return pending[i];
     }
   }
   var it = {id:uid(), name:name, qty:qty, unit:unit||defaultUnit(), cat:cat||defaultCat()};
   pending.push(it);
   renderAll();
+  // Cada «Agregar» guarda al instante en la Sheet y autorefresca desde ella
+  commitAndRefresh();
   return it;
 }
 // Chips rápidos
@@ -1082,6 +1136,10 @@ function renderMarket(){
       delete marketDraft[p.id];
       pending = pending.filter(function(x){ return x.id !== p.id; });
       renderAll();
+      // Cada «Al carrito» guarda al instante en la Sheet (pestañas Lista y
+      // Carrito) y autorefresca desde ella; los precios escritos en los
+      // demás productos se conservan porque viven en marketDraft.
+      commitAndRefresh();
       toast("“" + p.name + "” al carrito · " + money(price*qty));
     });
     row.appendChild(btn);
@@ -1149,6 +1207,10 @@ document.getElementById("checkoutBtn").addEventListener("click", function(){
   cart = [];
   document.getElementById("storeInput").value = "";
   renderAll();
+  // Lo que pasa al Historial también se guarda al instante en la Sheet
+  // (pestañas Historial y Detalle, y el Carrito ya vacío) y la app se
+  // autorefresca desde la Sheet tras la confirmación.
+  commitAndRefresh();
   switchTab("historial");
   toast("✓ Compra cerrada y guardada en el historial · " + money(entry.total));
 });
@@ -1629,9 +1691,15 @@ function bindSyncUI(){
   });
 }
 bindSyncUI();
+// Primer pintado SIN encolar un guardado: si renderAll() encolara el estado
+// vacío inicial, applyRemote() vería cola pendiente al cargar la Sheet,
+// subiría ese vacío y pisaría los datos guardados en vez de mostrarlos.
+isApplyingRemote = true;
 renderAll();
+isApplyingRemote = false;
+queuedSnapshot = null; queuedCount = 0;
 // Arranque: cargar desde la Sheet (si hay URL permanente o de sesión) y vigilar en tiempo real
-if(syncRuntimeUrl){ ensureRemoteSchema().then(function(){ return loadFromSheet({silent:true}); }).then(function(){ syncBooted=true; }); startPolling(); }
+if(syncRuntimeUrl){ ensureRemoteSchema().then(function(){ return loadFromSheet({silent:true}); }).then(function(){ syncBooted=true; if(queuedSnapshot) commitAndRefresh(); }); startPolling(); }
 else { syncBooted = true; setSyncUI("off"); }
 </script>
 </body>
