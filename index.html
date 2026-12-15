@@ -1888,7 +1888,8 @@ editOverlay.addEventListener("click", function(e){ if(e.target === editOverlay) 
 // ============================================================
 // Guardar / borrar con ventana RÁPIDA 0% → 100% que se cierra sola.
 // El cambio se aplica al instante en la app y la ventana llega al
-// 100% en menos de un segundo y se cierra, SIN esperar la
+// 100% en menos de un segundo, se mantiene 2 segundos en el 100%
+// y entonces se cierra, SIN esperar la
 // confirmación lenta de la Sheet (antes esperaba y se quedaba en
 // 92%/99% con el aviso de tardanza). El guardado en la Sheet sigue
 // en segundo plano, agrupado, con cola y reintentos si falla.
@@ -1950,7 +1951,7 @@ function showQuickProgress(kind, done){
       setTimeout(function(){
         overlay.hidden = true;
         done();
-      }, reduced ? 150 : 400);
+      }, 2000);
     }
   }, 16);
 }
